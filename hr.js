@@ -118,6 +118,13 @@ css.textContent = [
 ".slidebox{margin:8px 0}.slideimg{border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#fff;min-height:60px}.slideimg canvas{width:100%;height:auto;display:block}.slideimg .lead{padding:14px}",
 ".sowhat{margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(58,157,107,.14);border-left:4px solid #3a9d6b}",
 ".sheet{border:2px solid #3a9d6b}",
+".av{--h:200;position:relative;width:44px;height:44px;border-radius:50%;flex:none;overflow:hidden;background:linear-gradient(135deg,hsl(var(--h) 70% 45%),hsl(calc(var(--h) + 50) 70% 35%));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:16px}.av.big{width:116px;height:116px;font-size:36px;border:4px solid rgba(255,255,255,.85);box-shadow:0 6px 20px rgba(0,0,0,.35)}.av.sm{width:28px;height:28px;font-size:11px}.av .avi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}",
+".whos{margin:6px 0 14px}.whos .wh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.whos small{opacity:.7}.pcar{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;-webkit-overflow-scrolling:touch}.pcar>.pc{flex:0 0 84%;scroll-snap-align:center}",
+".pc{border-radius:20px;cursor:pointer;color:#fff;background:linear-gradient(160deg,#3b2a6b,#7a3a5c 55%,#c2553a);box-shadow:0 8px 24px rgba(0,0,0,.25);user-select:none;-webkit-tap-highlight-color:transparent}.pc .fr{padding:20px 16px 14px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}.pc .pn{font-size:21px;font-weight:800;margin-top:6px}.pc .pr{font-size:13px;opacity:.85}.pc .phk{margin-top:8px;font-size:17px;font-weight:700;line-height:1.35;background:rgba(0,0,0,.22);padding:10px 12px;border-radius:14px}.pc .pbadge{font-size:13px;font-weight:700;background:#f2c14e;color:#3a2a00;padding:3px 10px;border-radius:99px}.pc .ptap{font-size:12px;opacity:.75;margin-top:6px}",
+".pc .bk{display:none;padding:14px 14px 10px}.pc.turned .fr{display:none}.pc.turned .bk{display:block;animation:flipin .35s ease}@keyframes flipin{from{transform:perspective(600px) rotateY(80deg);opacity:.2}to{transform:none;opacity:1}}.pc .pbh{display:flex;gap:10px;align-items:center;font-size:17px;margin-bottom:8px}.pc .pbs{background:rgba(0,0,0,.22);border-radius:12px;padding:9px 11px;margin:7px 0;line-height:1.45;font-size:15px}.pc .pbs span{display:block;font-weight:800;font-size:13px;opacity:.9;margin-bottom:2px}.pc .pbs.tw{background:rgba(242,193,78,.25)}",
+".whoold{margin:4px 0 10px}.whoold small{opacity:.7}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.pchip>summary{list-style:none;display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border-radius:99px;border:1px solid var(--line);cursor:pointer;font-size:14px}.pchip>summary::-webkit-details-marker{display:none}.pchip[open]{flex-basis:100%}.pchip[open]>.pc{margin-top:8px}",
+".beef{border-radius:20px;padding:16px 14px;background:linear-gradient(180deg,rgba(224,96,63,.12),rgba(90,120,220,.12));border:1px solid var(--line)}.bkick{font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:12px;opacity:.8}.bq{font-size:22px;font-weight:800;line-height:1.25;margin:4px 0 12px}.vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;text-align:center}.corner{display:flex;flex-direction:column;align-items:center;gap:4px}.corner.red .av.big{border-color:#e0603f}.corner.blue .av.big{border-color:#5a78dc}.corner .av.big{width:96px;height:96px}.cn{font-weight:800;font-size:15px;line-height:1.2}.cy{font-size:12px;opacity:.7}.vsx{font-size:26px;font-weight:900;color:#e0603f;animation:pulse 1.4s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.2)}}",
+".claim{margin:8px 0;padding:10px 12px;border-radius:14px;line-height:1.5}.claim.red{background:rgba(224,96,63,.16);border-left:4px solid #e0603f}.claim.blue{background:rgba(90,120,220,.16);border-left:4px solid #5a78dc}.round{margin-top:10px}.rk{font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.05em;opacity:.85;margin-bottom:4px}.verdict{margin-top:12px;padding:12px;border-radius:14px;background:rgba(242,193,78,.16);border-left:4px solid #f2c14e}.verdict p{margin:6px 0;line-height:1.5}",
 ".expl{margin-top:10px}.expl>div,.expl>details{margin:8px 0}.expl p{margin:4px 0;line-height:1.55}.expl .exp2{padding:8px 10px;border-radius:10px;background:rgba(58,157,107,.12)}",
 ".tale{margin:12px 0;padding:12px;border-radius:14px;border:1px solid var(--line)}.tale p{line-height:1.55;margin:6px 0}",
 ".bars{margin:8px 0}.bar{display:grid;grid-template-columns:110px 1fr 52px;gap:8px;align-items:center;margin:6px 0;font-size:14px}.bt{height:14px;border-radius:7px;background:var(--line);overflow:hidden}.bf{height:100%;background:#e0603f;border-radius:7px;transform-origin:left;animation:grow 1s ease both}@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}",
@@ -416,15 +423,56 @@ var FIXSO = ["The slide is safe to use as it is. Quote it with confidence.",
 function slideHtml(x){ return x.slide ? '<div class="slidebox"><div class="slideimg" data-slide="'+esc(x.slide.doc)+'" data-pg="'+x.slide.page+'"><div class="lead">Loading your slide '+x.slide.page+' …</div></div><a class="lead" href="#doc/'+esc(x.slide.doc)+'/'+x.slide.page+'">Open the full lecture at slide '+x.slide.page+' ›</a></div>' : ''; }
 function ptext(st){ return JSON.stringify(st).replace(/Hannan (&|and) Freeman/g, "Hannan"); }
 function whoIn(st){ var t = ptext(st); return (D.people||[]).filter(function(pp){ try{ return new RegExp(pp.m).test(t); }catch(e){ return false; } }); }
+function initials(nm){ return String(nm).replace(/[^A-Za-z &-]/g,'').split(/[ &]+/).filter(function(w){ return w && w.length > 1 && w !== 'and' && w !== 'Jr'; }).map(function(w){ return w.charAt(0); }).slice(0, 2).join('').toUpperCase(); }
+function hue(nm){ var h = 0; for(var i = 0; i < nm.length; i++) h = (h*31 + nm.charCodeAt(i)) % 360; return h; }
+function avatar(nm, wiki, sz){ return '<div class="av'+(sz?' '+sz:'')+'" style="--h:'+hue(nm)+'"><span>'+esc(initials(nm))+'</span>'+(wiki?'<img class="avi" data-wiki="'+esc(wiki)+'" alt="" style="display:none">':'')+'</div>'; }
+function personCard(pp){
+  var yrs = (String(pp.r).match(/\((\d{4}[^)]*)\)|born \d{4}/)||[''])[0].replace(/[()]/g,'');
+  return '<div class="pc" onclick="this.classList.toggle(\'turned\')"><div class="fr">'+avatar(pp.n, pp.w, 'big')+'<div class="pn">'+esc(pp.n)+'</div><div class="pr">'+esc(pp.r)+'</div>'+(pp.pr?'<div class="pbadge">🏅 '+esc(pp.pr)+'</div>':'')+
+    '<div class="phk">'+esc(pp.hk)+'</div><div class="ptap">Tap for the story</div></div>'+
+    '<div class="bk"><div class="pbh">'+avatar(pp.n, pp.w)+'<b>'+esc(pp.n)+'</b></div><div class="pbs"><span>📖 The story</span>'+esc(pp.st)+'</div><div class="pbs"><span>🎯 Why they matter for you</span>'+esc(pp.sig)+'</div><div class="pbs tw"><span>🌶️ The twist</span>'+esc(pp.tw)+'</div><div class="ptap">Tap to flip back</div></div></div>';
+}
 function peopleHtml(s, st){
-  var ppl = whoIn(st); if(!ppl.length || st.type==="hook") return '';
+  var ppl = whoIn(st); if(!ppl.length || st.type==="hook" || st.type==="beef") return '';
   var seen = {}, steps = pathSteps(s);
   for(var j = 0; j < steps.length && steps[j] !== st; j++){ whoIn(steps[j]).forEach(function(pp){ seen[pp.n] = 1; }); }
-  var fresh = ppl.filter(function(pp){ return !seen[pp.n]; }), old = ppl.filter(function(pp){ return seen[pp.n]; }), cu = MODE()==='curious';
-  var card = function(pp, open){ return '<details class="who"'+(open?' open':'')+'><summary>'+wikiImg(pp.w, 'wimg pp')+'<span><b>'+esc(pp.n)+'</b><small>'+esc(pp.r)+'</small><i>🧠 '+esc(pp.hk)+'</i></span></summary>'+
-    '<p>'+esc(pp.st)+'</p><p><b>Why they matter for you:</b> '+esc(pp.sig)+'</p><p><b>The twist:</b> '+esc(pp.tw)+'</p>'+(pp.pr?'<div class="prize">🏅 '+esc(pp.pr)+'</div>':'')+'</details>'; };
-  return (fresh.length ? '<div class="card whos"><b>👥 Meet the people behind this step</b><div class="lead">'+(cu?'Tap a name for the story. The 🧠 line is your memory hook.':'The 🧠 line is the one thing to remember about each name.')+'</div>'+fresh.map(function(pp, k){ return card(pp, false); }).join("")+'</div>' : '')+
-    (old.length ? '<div class="whoold">👤 Also here: '+old.map(function(pp){ return '<details class="who mini"><summary>'+esc(pp.n)+'</summary>'+card(pp, true)+'</details>'; }).join("")+'</div>' : '');
+  var fresh = ppl.filter(function(pp){ return !seen[pp.n]; }), old = ppl.filter(function(pp){ return seen[pp.n]; });
+  return (fresh.length ? '<div class="whos"><div class="wh"><b>👥 Meet '+(fresh.length===1?'the person':'the '+fresh.length+' people')+' behind this step</b>'+(fresh.length>1?'<small>Swipe for more</small>':'')+'</div><div class="pcar">'+fresh.map(personCard).join("")+'</div></div>' : '')+
+    (old.length ? '<div class="whoold"><small>Also here (tap to recall):</small><div class="chips">'+old.map(function(pp){ return '<details class="pchip"><summary>'+avatar(pp.n, pp.w, 'sm')+esc(pp.n.split(' & ')[0].split(' ').slice(-1)[0])+'</summary>'+personCard(pp)+'</details>'; }).join("")+'</div></div>' : '');
+}
+function whoGame(s){
+  var seen = {}, list = [];
+  s.path.steps.forEach(function(st){ whoIn(st).forEach(function(pp){ if(!seen[pp.n] && / = /.test(pp.hk)){ seen[pp.n] = 1; list.push(pp); } }); });
+  if(list.length < 3) return null;
+  var all = (D.people||[]).filter(function(pp){ return / = /.test(pp.hk); });
+  var items = list.slice(0, 6).map(function(pp, i){
+    var others = list.filter(function(o){ return o !== pp; }); if(others.length < 3) others = others.concat(all.filter(function(o){ return o !== pp && others.indexOf(o) < 0; }));
+    var h = hue(pp.n), opts = [pp]; for(var k = 0; opts.length < 4 && k < others.length; k++){ var o = others[(h + k*7) % others.length]; if(opts.indexOf(o) < 0) opts.push(o); }
+    for(k = 0; opts.length < 4 && k < others.length; k++){ if(opts.indexOf(others[k]) < 0) opts.push(others[k]); }
+    var idea = pp.hk.split(' = ').slice(1).join(' = ').split('. ')[0];
+    return {icon:"🧠", text:"Who is this? "+idea, opts:opts.map(function(o){ return o.n; }), a:0, fb:pp.n+": "+pp.sig.split('. ')[0]+"."};
+  });
+  return {q:"Who's who: match the idea to the person", items:items, wrap:"Names are cheap marks in an essay: 'following Barney (1991)' tells the examiner you know where an idea comes from."};
+}
+function beefHtml(n, key, st, sp){
+  var vt = (sp.taps[key+"v"]||{})[0], ev = (sp.taps[key+"e"]||{})[0], A = st.a, B = st.b;
+  var corner = function(x, side){ return '<div class="corner '+side+'">'+avatar(x.n, x.w, 'big')+'<div class="cn">'+esc(x.n)+'</div><div class="cy">'+esc(x.y)+'</div></div>'; };
+  var h = '<div class="beef"><div class="bkick">🥊 The beef</div><div class="bq">'+esc(st.q)+'</div><div class="vs">'+corner(A,'red')+'<div class="vsx">VS</div>'+corner(B,'blue')+'</div>'+
+    (st.ctx?'<p class="lead">'+esc(st.ctx)+'</p>':'')+
+    '<div class="claim red"><b>'+esc(A.n)+' says:</b> '+esc(A.claim)+'</div><div class="claim blue"><b>'+esc(B.n)+' says:</b> '+esc(B.claim)+'</div>';
+  if(vt===undefined){
+    h += '<div class="tapt" style="margin-top:12px"><b>Before you see the evidence: who are you with?</b></div><div class="tapo">'+[A,B].map(function(x, k){ return '<button class="tchip" data-hr="tap|'+n+'|'+key+'v|0|'+k+'">'+(k?'🔵 ':'🔴 ')+esc(x.n)+'</button>'; }).join("")+'</div></div>';
+    return h;
+  }
+  h += '<div class="lead" style="margin-top:8px">You sided with '+esc([A,B][vt].n)+'. Now the evidence.</div><div class="round"><div class="rk">Round 2: the evidence</div><div class="claim red"><b>For '+esc(A.n)+':</b> '+esc(A.ev)+'</div><div class="claim blue"><b>For '+esc(B.n)+':</b> '+esc(B.ev)+'</div></div>';
+  var eo = [A.n, B.n, "Both, on different points"];
+  h += '<div class="tapq"><div class="tapt">Which side does the evidence favour?</div><div class="tapo">'+order(3, key+'e').map(function(k){ var cls = ev===undefined ? "" : (k===st.win ? " right" : (k===ev ? " wrong" : " dim"));
+    return '<button class="tchip'+cls+'" '+(ev!==undefined?'disabled ':'')+'data-hr="tap|'+n+'|'+key+'e|0|'+k+'">'+esc(eo[k])+'</button>'; }).join("")+'</div></div>';
+  if(ev!==undefined){
+    h += '<div class="verdict"><div class="rk">⚖️ The verdict</div><p>'+esc(st.verdict)+'</p>'+(st.next?'<p><b>Round 3:</b> '+esc(st.next)+'</p>':'')+'</div>'+
+      '<div class="sowhat"><b>🎯 The exam move</b><br>Name the debate, give each side one piece of evidence, then say where you land and why. It works in almost any question.</div>'+exLine(st.line, 0)+(st.src?'<div class="src">'+esc(st.src)+'</div>':'');
+  }
+  return h+'</div>';
 }
 function explainHtml(id){ var e = (D.explain||{})[id]; if(!e) return ''; var cu = MODE()==='curious';
   var labs = ["💬 In plain words", "🖼️ Picture it", "🎯 In the exam"];
@@ -495,6 +543,8 @@ function vSess(n, k){
           '<div><b>🧭 Where it stands now</b><br>'+esc(d.now)+'</div><div><b>🎯 Why it matters for you</b><br>'+esc(d.why)+'</div>'+ytHtml(d.video)+
           (d.ctx?'<div class="sc"><b>📁 The case in brief</b><div>'+esc(d.ctx)+'</div></div>':'')+'<div class="card" style="margin:0"><b>Your turn: '+esc(d.q)+'</b><textarea data-hrsp="'+n+'|'+ak+'" style="min-height:90px" placeholder="2–3 lines…">'+esc(ans)+'</textarea><button class="btn" data-hr="sfb|'+n+'|'+ak+'">Get feedback</button>'+(sp.tries["fb"+ak] ? rubric(ans, d.rubric) : '')+
           '<details><summary>Full answer</summary><div class="model">'+esc(d.model)+'</div></details></div></div></details>'; }).join("");
+  } else if(st.type==="beef"){
+    body = beefHtml(n, key, st, sp);
   } else if(st.type==="tale"){
     var tk = sp.taps[key+"t"] || {n:1}, shown = Math.min(tk.n, st.scenes.length), tl = '';
     for(var q = 0; q < shown; q++){ var sc = st.scenes[q], pkey = key+"q"+q, pa = (sp.taps[pkey]||{})[0];
@@ -522,7 +572,7 @@ function vSess(n, k){
     body = '<div class="phero"><div class="hq" style="font-size:20px">Check yourself</div><div>'+esc(st.sub)+'</div></div>'+tapHtml(n, key, st.task, sp);
   } else if(st.type==="exam"){
     body = '<div class="phero"><div class="hq" style="font-size:20px">Now the exam way</div><div>'+esc(st.sub)+'</div></div>'+
-      st.items.map(function(e){ return '<a class="tile" href="'+e[1]+'"><b>'+esc(e[0])+'</b><small>'+esc(e[2])+'</small></a>'; }).join("")+(MODE()==='exam' ? p.steps.map(function(h2, si){ return isCur(h2) && h2.fix ? fixHtml(n, "s"+si+"f", h2.fix, sp) : ''; }).join("") : '')+pinSheet(n);
+      st.items.map(function(e){ return '<a class="tile" href="'+e[1]+'"><b>'+esc(e[0])+'</b><small>'+esc(e[2])+'</small></a>'; }).join("")+(function(){ var g = whoGame(s); return g ? tapHtml(n, key+"who", g, sp) : ''; })()+(MODE()==='exam' ? p.steps.map(function(h2, si){ return isCur(h2) && h2.fix ? fixHtml(n, "s"+si+"f", h2.fix, sp) : ''; }).join("") : '')+pinSheet(n);
   } else if(st.type==="back"){
     var rw = sp.tries.rewrite || "";
     body = '<div class="phero"><div class="hq" style="font-size:20px">'+esc(s.q)+'</div><div>Your first answer, then a rewrite with everything you now know.</div></div>'+

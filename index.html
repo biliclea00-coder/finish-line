@@ -2165,18 +2165,27 @@ function loadDoc(id){
     : fetch("readings/"+id+".pdf").then(function(r){ if(!r.ok) throw "missing"; return r.arrayBuffer(); });
   return bytes.then(function(b){ return window.pdfjsLib.getDocument({data:new Uint8Array(b)}).promise; }).then(function(doc){ DV.cache[id] = doc; return doc; });
 }
-/* a single slide drawn inline (slide checks in the Strategy paths) */
+/* a single slide drawn inline (slide checks in the Strategy paths): a small pre-rendered encrypted image */
+var SLC = {};
+function slideUrl(id, pg){
+  var k = id+'|'+pg; if(SLC[k]) return SLC[k];
+  var f = 'course/sl/'+id.replace('st-','')+'-'+pg+'.bin';
+  SLC[k] = courseKey().then(function(key){ return fetch(f).then(function(r){ if(!r.ok) throw "missing"; return r.arrayBuffer(); }).then(function(buf){
+    return crypto.subtle.decrypt({name:"AES-GCM", iv:new Uint8Array(buf, 0, 12)}, key, new Uint8Array(buf, 12)); }); })
+    .then(function(b){ return URL.createObjectURL(new Blob([b], {type:'image/jpeg'})); });
+  SLC[k].catch(function(){ delete SLC[k]; });
+  return SLC[k];
+}
 function drawSlides(){
   var els = document.querySelectorAll('.slideimg[data-slide]:not([data-done])');
   Array.prototype.forEach.call(els, function(el){
     el.setAttribute('data-done','1');
-    var id = el.getAttribute('data-slide'), pg = +el.getAttribute('data-pg');
-    loadDoc(id).then(function(doc){ return doc.getPage(Math.min(pg, doc.numPages)); }).then(function(page){
-      var w = Math.max(320, el.clientWidth || 360), v0 = page.getViewport({scale:1}), sc = (w * (window.devicePixelRatio||1)) / v0.width, vp = page.getViewport({scale:sc});
-      var c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
-      return page.render({canvasContext:c.getContext('2d'), viewport:vp}).promise.then(function(){ el.innerHTML = ''; el.appendChild(c); });
-    }).catch(function(e){
-      el.innerHTML = '<div class="lead">'+({signin:'Sign in to see your slide here.', noaccess:'Your account can\'t open the course files yet.', viewer:'The slide viewer could not load. Reload the page.'}[e] || 'The slide could not be loaded. Check your connection.')+'</div>';
+    var id = el.getAttribute('data-slide'), pg = +el.getAttribute('data-pg'), done = false;
+    setTimeout(function(){ if(!done && el.isConnected) el.innerHTML = '<div class="lead">Still loading… on a slow connection this can take a moment. You can also open the full lecture below.</div>'; }, 12000);
+    slideUrl(id, pg).then(function(u){ done = true; el.innerHTML = '<img alt="Your lecture slide '+pg+'" src="'+u+'" style="width:100%;display:block">'; })
+    .catch(function(e){ done = true;
+      el.innerHTML = '<div class="lead">'+({signin:'Sign in to see your slide here.', noaccess:'Your account can\'t open the course files yet.', viewer:'Sign in to see your slide here.'}[e] || 'The slide could not be loaded. Check your connection, then tap to retry.')+'</div>';
+      el.onclick = function(){ el.removeAttribute('data-done'); el.onclick = null; el.innerHTML = '<div class="lead">Loading…</div>'; drawSlides(); };
     });
   });
 }
