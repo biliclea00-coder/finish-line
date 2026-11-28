@@ -115,6 +115,10 @@ css.textContent = [
 ".pathv .twist{border-radius:14px;padding:12px 14px;background:linear-gradient(135deg,rgba(106,63,181,.22),rgba(224,96,63,.22));border:1px solid rgba(224,96,63,.5)}",
 ".pathv .twist b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#e0603f;margin-bottom:4px}",
 ".pathv .src{font-size:12.5px;opacity:.8}.pathv .src a{color:inherit}",
+".slidebox{margin:8px 0}.slideimg{border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#fff;min-height:60px}.slideimg canvas{width:100%;height:auto;display:block}.slideimg .lead{padding:14px}",
+".sowhat{margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(58,157,107,.14);border-left:4px solid #3a9d6b}",
+".sheet{border:2px solid #3a9d6b}",
+".mban{margin:8px 0;padding:10px 12px;border-radius:10px;background:rgba(90,120,220,.12);font-size:14px;line-height:1.45}.mban.ex{background:rgba(224,96,63,.12)}",
 ".pathv .fixc .tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.04em;padding:2px 8px;border-radius:999px;background:rgba(224,96,63,.18);color:#e0603f;margin-bottom:4px}",
 ".pathv .sc{border-radius:14px;padding:12px;border:1px solid var(--line);background:var(--surface)}",
 ".pathv .sc .says{border-left:3px solid #8a8f98;padding-left:10px;margin:8px 0;opacity:.9}",
@@ -362,7 +366,12 @@ function wikiImg(title, cls){ return title ? '<img class="'+(cls||'wimg')+'" dat
 function ytHtml(v){ return MODE()!=='curious' || !v ? '' : '<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/'+v.yt+'?rel=0'+(v.start?'&start='+v.start:'')+(v.end?'&end='+v.end:'')+'" title="'+esc(v.title)+'" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe><div class="lead">🎬 '+esc(v.title)+(v.note?' · '+esc(v.note):'')+'</div></div>'; }
 function modeToggle(){ var m = MODE(); return '<div class="mtog"><button class="'+(m==='exam'?'on':'')+'" data-hr="mode|exam">🎯 Exam focus</button><button class="'+(m==='curious'?'on':'')+'" data-hr="mode|curious">🔭 Curious</button></div>'; }
 function sessByN(n){ return (D.sess||[]).filter(function(s){ return String(s.n)===String(n); })[0]; }
-function pathSteps(s){ var m = MODE(); return s.path.steps.filter(function(x){ return m==='curious' || !x.curious; }); }
+var CURT = {moment:1, story:1, deeper:1, arena:1};
+function isCur(x){ return x.curious || CURT[x.type]; }
+function pathSteps(s){ var m = MODE(); return s.path.steps.filter(function(x){ return m==='curious' || !isCur(x); }); }
+function modeBanner(s){ var m = MODE(), all = s.path.steps, ex = all.filter(function(x){ return !isCur(x); }), mins = function(a){ return a.reduce(function(t, x){ return t+(+x.min||0); }, 0); };
+  return m==='curious' ? '<div class="mban">🔭 <b>Curious mode:</b> the full story, '+all.length+' steps, about '+mins(all)+' min. Big moments, timelines, people, videos and debates are all in. Switch to Exam focus when you want only what gets marked ('+ex.length+' steps, about '+mins(ex)+' min).</div>'
+    : '<div class="mban ex">🎯 <b>Exam focus:</b> '+ex.length+' steps, about '+mins(ex)+' min. Only concepts, exam lines, slide checks and practice. The stories, timelines, videos and debates ('+(all.length-ex.length)+' steps) are hidden; switch to Curious to see them.</div>'; }
 function stepName(st){ return st.name; }
 function rateLab(r){ return r==="ready" ? '<span class="pill solid">Exam-ready</span>' : r==="getting" ? '<span class="pill prog">Getting there</span>' : r==="not" ? '<span class="pill todo">Not yet</span>' : ''; }
 function words2(txt, d0){ return String(txt).split(/\s+/).map(function(w, i){ return '<span class="wd" style="animation-delay:'+((d0||0)+i*0.06).toFixed(2)+'s">'+esc(w)+'</span>'; }).join(""); }
@@ -395,15 +404,28 @@ function tapHtml(n, key, T, sp){
   return '<div class="card"><b>'+esc(T.q)+'</b>'+(T.hint?'<div class="lead">'+esc(T.hint)+'</div>':'')+rows+end+'</div>';
 }
 var FIXO = ["Correct and complete","Correct, but something important is missing","Outdated: the facts have moved on","Wrong or contradicts another source"];
+var FIXSO = ["The slide is safe to use as it is. Quote it with confidence.",
+ "The slide is right but thin. Adding what's missing is exactly the kind of extra that lifts an exam answer above the class average.",
+ "The slide's facts are out of date. In the exam, use the newer fact and say the slide's version is older: it shows you follow what is happening now.",
+ "The slide is wrong. Don't repeat it in the exam; use the corrected version instead."];
+function slideHtml(x){ return x.slide ? '<div class="slidebox"><div class="slideimg" data-slide="'+esc(x.slide.doc)+'" data-pg="'+x.slide.page+'"><div class="lead">Loading your slide '+x.slide.page+' …</div></div><a class="lead" href="#doc/'+esc(x.slide.doc)+'/'+x.slide.page+'">Open the full lecture at slide '+x.slide.page+' ›</a></div>' : ''; }
+function pinId(n, key, i){ return n+'|'+key+'|'+i; }
+function PINS(){ var h = H(); if(!h.pins) h.pins = {}; return h.pins; }
 function fixHtml(n, key, items, sp){
   if(!items || !items.length) return "";
-  var got = sp.taps[key] || {};
-  return '<div class="card fixc"><b>🔎 Spot what\'s off on your slide</b><div class="lead">I checked your slides against Grant, the papers and the news. Decide first, then see what I found.</div>'+items.map(function(x, i){ var pk = got[i];
-    return '<div class="tapq"><div class="tapt"><span class="tag">'+esc(x.where)+'</span><br>'+esc(x.says)+'</div><div class="tapo">'+order(4, key+'|'+i+'|'+x.where).map(function(k){
+  var got = sp.taps[key] || {}, pins = PINS();
+  return '<div class="card fixc"><b>🔎 Check your slide</b><div class="lead">I compared your lecture slides with Grant, the original papers and the latest news. Look at the slide, decide whether it holds up, then see what I found and what it means for your exam.</div>'+items.map(function(x, i){ var pk = got[i], pid = pinId(n, key, i);
+    return '<div class="tapq"><div class="tapt"><span class="tag">'+esc(x.where)+'</span></div>'+slideHtml(x)+'<div class="tapt"><b>The slide says:</b> '+esc(x.says)+'</div><div class="lead">Is that right?</div><div class="tapo">'+order(4, key+'|'+i+'|'+x.where).map(function(k){
       var cls = pk===undefined ? "" : (k===x.v ? " right" : (k===pk ? " wrong" : " dim"));
       return '<button class="tchip'+cls+'" '+(pk!==undefined?'disabled ':'')+'data-hr="tap|'+n+'|'+key+'|'+i+'|'+k+'">'+esc(FIXO[k])+'</button>'; }).join("")+'</div>'+
-      (pk!==undefined ? '<div class="why anim">'+(pk===x.v?'✓ ':'✗ It\'s "'+esc(FIXO[x.v])+'". ')+'<b>What I found:</b> '+esc(x.actually)+(x.why?'<br>🎯 '+esc(x.why):'')+(x.src?'<div class="src">'+esc(x.src)+'</div>':'')+'</div>' : '')+'</div>'; }).join("")+'</div>';
+      (pk!==undefined ? '<div class="why anim">'+(pk===x.v?'✓ Well spotted. ':'✗ It\'s "'+esc(FIXO[x.v])+'". ')+'<b>What I found:</b> '+esc(x.actually)+(x.src?'<div class="src">'+esc(x.src)+'</div>':'')+
+        '<div class="sowhat"><b>🎯 What this means for your exam</b><br>'+esc(FIXSO[x.v])+(x.why?' '+esc(x.why):'')+'</div>'+
+        (x.v>0 ? '<button class="btn small'+(pins[pid]?' ghost':'')+'" data-hr="pin|'+n+'|'+key+'|'+i+'">'+(pins[pid]?'📌 On your exam sheet (tap to remove)':'📌 Add to my exam sheet')+'</button>' : '')+'</div>' : '')+'</div>'; }).join("")+'</div>';
 }
+function pinsFor(n){ var s = sessByN(n), pins = PINS(), out = []; if(!s || !s.path) return out;
+  s.path.steps.forEach(function(st, si){ (st.fix||[]).forEach(function(x, i){ if(pins[pinId(n, "s"+si+"f", i)]) out.push(x); }); }); return out; }
+function pinSheet(n){ var ps = pinsFor(n); if(!ps.length) return '';
+  return '<div class="card sheet"><b>📌 Your exam sheet: the slide points you caught</b><div class="lead">Most of your classmates will repeat the slides. These are the places where you can be more precise or more up to date than they are.</div>'+ps.map(function(x){ return '<div class="sc"><span class="tag">'+esc(x.where)+'</span><div class="act">'+esc(x.actually)+'</div>'+(x.why?'<div class="lead">🎯 '+esc(x.why)+'</div>':'')+'</div>'; }).join("")+'</div>'; }
 function flipHtml(t, i){ return '<div class="flip rise" style="animation-delay:'+(0.15*i+0.3)+'s" onclick="this.classList.toggle(\'on\')"><div class="flipin"><div class="ff front"><div class="fic">'+t.icon+'</div><b>'+esc(t.name)+'</b><small>tap to flip</small></div><div class="ff back"><b>'+esc(t.gives)+'</b><i>"'+esc(t.line)+'"</i></div></div></div>'; }
 function forcesSvg(r){ /* r: ratings array [rivalry, entry, suppliers, buyers, substitutes] as 0 high,1 med,2 low or undefined */
   var col = function(v){ return v===0 ? "#e5533d" : v===1 ? "#e8a33d" : v===2 ? "#3a9d6b" : "var(--line)"; };
@@ -418,7 +440,7 @@ function vSess(n, k){
   if(k!==undefined && k!==null && !isNaN(k)) sp.step = Math.max(0, Math.min(steps.length-1, k));
   var i = sp.step, st = steps[i], h = H(); h.here = {n:n, step:i};
   var dots = steps.map(function(x, j){ return '<button class="sdot'+(j===i?' on':'')+(j<i?' done':'')+'" data-hr="sstep|'+n+'|'+j+'" aria-label="'+esc(x.name)+'"></button>'; }).join("");
-  var head = '<div class="phead"><a href="#hr/map">‹ Map</a><span>S'+s.n+' · '+esc(s.title)+'</span></div><div class="row"><b>'+esc(st.name)+'</b><span class="pill todo">'+(i+1)+'/'+steps.length+' · ≈'+st.min+' min</span></div><div class="sdots">'+dots+'</div>'+modeToggle();
+  var head = '<div class="phead"><a href="#hr/map">‹ Map</a><span>S'+s.n+' · '+esc(s.title)+'</span></div><div class="row"><b>'+esc(st.name)+'</b><span class="pill todo">'+(i+1)+'/'+steps.length+' · ≈'+st.min+' min</span></div><div class="sdots">'+dots+'</div>'+modeToggle()+(i===0?modeBanner(s):'');
   var body = "", key = "s"+p.steps.indexOf(st);
   if(st.type==="hook"){
     body = '<div class="phero tall"><div class="plane">'+(st.emoji||'✈️')+'</div><div class="lead rise">Session '+s.n+' · key question</div><div class="hq rise" style="animation-delay:.2s">'+esc(s.q)+'</div><div class="rise" style="animation-delay:.5s">'+esc(st.sub)+'</div></div>'+
@@ -470,7 +492,7 @@ function vSess(n, k){
     body = '<div class="phero"><div class="hq" style="font-size:20px">Check yourself</div><div>'+esc(st.sub)+'</div></div>'+tapHtml(n, key, st.task, sp);
   } else if(st.type==="exam"){
     body = '<div class="phero"><div class="hq" style="font-size:20px">Now the exam way</div><div>'+esc(st.sub)+'</div></div>'+
-      st.items.map(function(e){ return '<a class="tile" href="'+e[1]+'"><b>'+esc(e[0])+'</b><small>'+esc(e[2])+'</small></a>'; }).join("");
+      st.items.map(function(e){ return '<a class="tile" href="'+e[1]+'"><b>'+esc(e[0])+'</b><small>'+esc(e[2])+'</small></a>'; }).join("")+(MODE()==='exam' ? p.steps.map(function(h2, si){ return isCur(h2) && h2.fix ? fixHtml(n, "s"+si+"f", h2.fix, sp) : ''; }).join("") : '')+pinSheet(n);
   } else if(st.type==="back"){
     var rw = sp.tries.rewrite || "";
     body = '<div class="phero"><div class="hq" style="font-size:20px">'+esc(s.q)+'</div><div>Your first answer, then a rewrite with everything you now know.</div></div>'+
@@ -488,8 +510,8 @@ function vFixes(n){
   var s = sessByN(n); if(!s || !s.path) return vMap();
   var all = []; s.path.steps.forEach(function(st){ (st.fix||[]).forEach(function(x){ all.push(x); }); });
   return '<div class="hr stack pathv"><div class="phead"><a href="#hr/s/'+n+'">‹ Back to the session</a><span>S'+s.n+' · slide corrections</span></div>'+
-    '<div class="phero"><div class="hq" style="font-size:20px">All corrections to your slides</div><div>Reference list. In the session, each one appears as a task at the moment you learn that topic.</div></div>'+
-    (all.length ? all.map(function(x){ return '<div class="sc"><span class="tag">'+esc(FIXO[x.v])+'</span> <b>'+esc(x.where)+'</b><div class="says"><b>Your slide:</b> '+esc(x.says)+'</div><div class="act"><b>What I found:</b> '+esc(x.actually)+'</div>'+(x.why?'<div class="lead">🎯 '+esc(x.why)+'</div>':'')+'</div>'; }).join("") : '<p class="lead">No corrections recorded for this session yet.</p>')+'</div>';
+    '<div class="phero"><div class="hq" style="font-size:20px">All corrections to your slides</div><div>Reference list. In the session, each one appears as a task at the moment you learn that topic.</div></div>'+pinSheet(n)+
+    (all.length ? all.map(function(x){ return '<div class="sc"><span class="tag">'+esc(FIXO[x.v])+'</span> <b>'+esc(x.where)+'</b><div class="says"><b>Your slide:</b> '+esc(x.says)+'</div>'+slideHtml(x)+'<div class="act"><b>What I found:</b> '+esc(x.actually)+'</div><div class="sowhat">🎯 '+esc(FIXSO[x.v])+(x.why?' '+esc(x.why):'')+'</div></div>'; }).join("") : '<p class="lead">No corrections recorded for this session yet.</p>')+'</div>';
 }
 function vMap(){
   var h = H(), here = h.here, hs = here ? sessByN(here.n) : null;
@@ -573,6 +595,7 @@ app.addEventListener("click", function(e){
   if(a[0]==="mode"){ H().mode = a[1]; save(); FL.render(); window.scrollTo(0, y); return; }
   if(a[0]==="mom"){ var tq = SP(a[1]).taps; tq[a[2]+"m"] = {n:+a[3]}; save(); FL.render(); window.scrollTo(0, y); return; }
   if(a[0]==="sfb"){ SP(a[1]).tries["fb"+a[2]] = 1; save(); FL.render(); window.scrollTo(0, y); return; }
+  if(a[0]==="pin"){ var pq = PINS(), pi = a[1]+'|'+a[2]+'|'+a[3]; if(pq[pi]) delete pq[pi]; else pq[pi] = 1; save(); FL.render(); window.scrollTo(0, y); return; }
   if(a[0]==="tap"){ var tp = SP(a[1]).taps; if(!tp[a[2]]) tp[a[2]] = {}; if(tp[a[2]][a[3]]===undefined){ tp[a[2]][a[3]] = +a[4]; save(); FL.render(); window.scrollTo(0, y); } return; }
   if(a[0]==="pick" && CQ){ if(CQ.picked>=0) return; var q = CQ.items[CQ.i]; CQ.picked = +a[1]; var ok = CQ.picked===q.a; if(ok) CQ.right++;
     H().log[q.id] = {t:Date.now(), miss:!ok}; save(); FL.render(); window.scrollTo(0, y); return; }

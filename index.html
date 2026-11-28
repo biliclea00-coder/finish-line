@@ -573,6 +573,7 @@ var DOCS = {
  "t4-slides":{t:"Topic 4 slides",c:1,p:40},"t4-cases":{t:"Topic 4 exercises",c:1,p:3},"t4-solutions":{t:"Topic 4 solutions",c:1,p:6},
  "t5-slides":{t:"Topic 5 slides",c:1,p:40},"t5-cases":{t:"Topic 5 exercises",c:1,p:9},"t5-solutions":{t:"Topic 5 solutions",c:1,p:15},
  "exam-2023":{t:"Exam CM01, November 2023",c:1,p:9},
+ "st-l1":{t:"Strategy lecture 1 slides",c:1,p:31}, "st-l2":{t:"Strategy lecture 2 slides",c:1,p:42}, "st-l3":{t:"Strategy lecture 3 slides",c:1,p:28}, "st-l4":{t:"Strategy lecture 4 slides",c:1,p:37}, "st-l5":{t:"Strategy lecture 5 slides",c:1,p:33}, "st-l7":{t:"Strategy lecture 7 slides",c:1,p:37}, "st-l8":{t:"Strategy lecture 8 slides",c:1,p:34}, "st-l9":{t:"Strategy lecture 9 slides",c:1,p:32}, "st-l10":{t:"Strategy lecture 10 slides",c:1,p:26}, "st-l11":{t:"Strategy lecture 11 slides",c:1,p:30}, "st-l12":{t:"Strategy lecture 12 slides",c:1,p:27},
  "st-grant":{t:"Grant, Contemporary Strategy Analysis (10th ed.)",c:1,p:675},
  "st-exam-2023":{t:"Strategy exam, Dec 2023: Insight Timer case (Main Track)",c:1,p:12},
  "exam-2025":{t:"Mock exam CM01, 2025 (practice paper)",c:1,p:8},"exam-2025-key":{t:"Mock exam CM01, 2025: answer key",c:1,p:4},
@@ -2164,6 +2165,22 @@ function loadDoc(id){
     : fetch("readings/"+id+".pdf").then(function(r){ if(!r.ok) throw "missing"; return r.arrayBuffer(); });
   return bytes.then(function(b){ return window.pdfjsLib.getDocument({data:new Uint8Array(b)}).promise; }).then(function(doc){ DV.cache[id] = doc; return doc; });
 }
+/* a single slide drawn inline (slide checks in the Strategy paths) */
+function drawSlides(){
+  var els = document.querySelectorAll('.slideimg[data-slide]:not([data-done])');
+  Array.prototype.forEach.call(els, function(el){
+    el.setAttribute('data-done','1');
+    var id = el.getAttribute('data-slide'), pg = +el.getAttribute('data-pg');
+    loadDoc(id).then(function(doc){ return doc.getPage(Math.min(pg, doc.numPages)); }).then(function(page){
+      var w = Math.max(320, el.clientWidth || 360), v0 = page.getViewport({scale:1}), sc = (w * (window.devicePixelRatio||1)) / v0.width, vp = page.getViewport({scale:sc});
+      var c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+      return page.render({canvasContext:c.getContext('2d'), viewport:vp}).promise.then(function(){ el.innerHTML = ''; el.appendChild(c); });
+    }).catch(function(e){
+      el.innerHTML = '<div class="lead">'+({signin:'Sign in to see your slide here.', noaccess:'Your account can\'t open the course files yet.', viewer:'The slide viewer could not load. Reload the page.'}[e] || 'The slide could not be loaded. Check your connection.')+'</div>';
+    });
+  });
+}
+try{ new MutationObserver(function(){ if(document.querySelector('.slideimg[data-slide]:not([data-done])')) drawSlides(); }).observe(document.body, {childList:true, subtree:true}); }catch(e){}
 function docRoute(r){ var m = r.match(/^doc\/([a-z0-9-]+)(?:\/(\d+))?(?:\/([a-z0-9-]+))?$/); return m ? {id:m[1], page:+(m[2]||1), ctx:m[3]||""} : null; }
 /* what the reader opened this for: a ladder step's section, a chapter, or the bond reading */
 function docCtx(dr){
