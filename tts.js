@@ -9,7 +9,7 @@
   var st = {on:false, playing:false, i:0, parts:[], p:0, key:'', rate:1, voice:null};
   try { var r = parseFloat(localStorage.getItem('fl-tts-rate')); if(r) st.rate = r; } catch(e){}
 
-  function root(){ return document.querySelector('.pathv') || document.querySelector('#app .stack') || document.querySelector('.stack'); }
+  function root(){ return document.querySelector('.scard') || document.querySelector('.pathv') || document.querySelector('#app .stack') || document.querySelector('.stack'); }
   function stepKey(){ var r = root(); if(!r) return ''; var b = r.querySelector('.row b'); return location.hash + '|' + (b ? b.textContent : ''); }
 
   function blocks(){
@@ -145,10 +145,10 @@
     if(!root()){ bar.style.display = 'none'; return; }
     bar.style.display = '';
     var h;
-    if(!st.on){ h = btn('play','🔊 Read aloud','Read this page aloud'); }
+    if(!st.on){ h = btn('play','🔊','Read this page aloud'); }
     else h = btn('prev','⏮','Previous part') + (st.playing ? btn('pause','⏸','Pause') : btn('resume','▶️','Resume')) +
       btn('next','⏭','Next part') + btn('rate', st.rate + '×', 'Change speed') + btn('voice','🗣','Choose voice') + btn('stop','✕','Stop reading');
-    bar.className = st.on ? 'tts-bar open' : 'tts-bar';
+    bar.className = (st.on ? 'tts-bar open' : 'tts-bar') + (document.querySelector('.story') ? ' up' : '');
     if(bar.innerHTML !== h) bar.innerHTML = h;
   }
   bar.addEventListener('click', function(e){
@@ -180,6 +180,7 @@
     '.tts-bar{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9999;display:flex;gap:4px;' +
     'background:#1f2a24;color:#fff;border-radius:999px;padding:6px;box-shadow:0 6px 20px rgba(0,0,0,.25);font:600 15px/1 system-ui,sans-serif}' +
     '.tts-bar button{background:transparent;border:0;color:#fff;font:inherit;padding:9px 12px;border-radius:999px;cursor:pointer;min-width:40px}' +
+    '.tts-bar.up{bottom:calc(84px + env(safe-area-inset-bottom))}' +
     '.tts-bar button:active{background:rgba(255,255,255,.15)}' +
     '.tts-menu{display:none;position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));max-height:60vh;overflow:auto;z-index:10000;background:#fff;color:#1f2a24;border-radius:16px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);font:15px/1.35 system-ui,sans-serif}' +
     '.tts-menu p{margin:4px 0 10px;color:#666;font-size:13px}.tts-menu button{display:block;width:100%;text-align:left;border:0;background:#f3f3ef;border-radius:10px;padding:11px 12px;margin:6px 0;font:inherit;color:inherit}' +

@@ -118,6 +118,19 @@ css.textContent = [
 ".slidebox{margin:8px 0}.slideimg{border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#fff;min-height:60px}.slideimg canvas{width:100%;height:auto;display:block}.slideimg .lead{padding:14px}",
 ".sowhat{margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(58,157,107,.14);border-left:4px solid #3a9d6b}",
 ".sheet{border:2px solid #3a9d6b}",
+".playbtn{display:block;margin:10px 0;padding:14px 16px;border-radius:18px;color:#fff;text-decoration:none;background:linear-gradient(135deg,#6a3fa0,#e0603f);box-shadow:0 6px 18px rgba(106,63,160,.35)}.playbtn b{display:block;font-size:19px}.playbtn small{opacity:.9}.playbtn.rep{background:linear-gradient(135deg,#0f4d34,#2f8f62)}",
+".story{min-height:calc(100vh - 140px);margin:-8px -4px 0;padding:10px 12px 90px;border-radius:22px;background:linear-gradient(165deg,var(--t1),var(--t2));color:#fff;transition:background .4s}.story a{color:#fff}",
+".segs{display:flex;gap:3px;margin-bottom:8px}.segs i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.25)}.segs i.d{background:rgba(255,255,255,.85)}.segs i.o{background:#fff;box-shadow:0 0 6px #fff}",
+".stop{display:flex;justify-content:space-between;align-items:center;font-size:14px;opacity:.9;margin-bottom:10px}.stop a{font-size:22px;text-decoration:none;padding:0 6px}",
+".scard{padding:6px 4px;min-height:55vh}.sk{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;opacity:.85;margin:6px 0}.sh{font-size:30px;font-weight:850;line-height:1.15;margin:8px 0 12px}.sh2{font-size:22px;font-weight:800}.sh3{font-size:22px;font-weight:800;line-height:1.25;margin:6px 0 14px}.sb{font-size:19px;line-height:1.5;margin:10px 0}.semo{font-size:64px;margin:16px 0 4px}",
+".simg{width:100%;max-height:240px;object-fit:cover;border-radius:16px;margin:4px 0 10px}.syear{font-size:64px;font-weight:900;line-height:1;opacity:.95;margin:8px 0}.snode{display:flex;align-items:center;gap:14px;margin:8px 0}.snode .av.big{width:96px;height:96px}",
+".sgold{background:rgba(242,193,78,.22);border-left:4px solid #f2c14e;border-radius:12px;padding:10px 12px;margin:10px 0;line-height:1.45}.story .pbadge{display:inline-block;font-size:13px;font-weight:700;background:#f2c14e;color:#3a2a00;padding:3px 10px;border-radius:99px}",
+".stool{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.12);border-radius:14px;padding:12px;margin:8px 0}.stool span{font-size:30px}.stool small{display:block;opacity:.85;font-size:14px}",
+".sopts{display:flex;flex-direction:column;gap:10px;margin:10px 0}.sopts.two{flex-direction:row}.sopts.two .sopt{flex:1}.sopt{display:block;text-align:left;font:inherit;font-size:17px;line-height:1.35;color:#fff;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);border-radius:16px;padding:13px 14px;cursor:pointer;text-decoration:none}.sopt.big{text-align:center;font-weight:800;margin-top:10px}.sopt.right{background:#2f8f62;border-color:#7fe0b0;animation:pop .35s}.sopt.wrong{background:#a33a2a;border-color:#ffb0a0;animation:shake .35s}.sopt.dim{opacity:.45}@keyframes pop{50%{transform:scale(1.04)}}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}",
+".sfb{background:rgba(0,0,0,.25);border-radius:14px;padding:12px;font-size:17px;line-height:1.5;margin:8px 0;animation:rise .3s ease both}.sline{background:rgba(255,255,255,.95);color:#0f3d2a;border-radius:16px;padding:14px;font-size:18px;font-style:italic;line-height:1.5;margin:10px 0;font-weight:600}.shint{opacity:.8;font-size:14px}",
+".story .claim{color:#fff}.story .claim.red{background:rgba(224,96,63,.3)}.story .claim.blue{background:rgba(90,120,220,.35)}.story .sowhat{background:rgba(58,157,107,.3);border-left-color:#7fe0b0}.story .slideimg{background:#fff;margin:6px 0}",
+".snav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(0,0,0,.55),rgba(0,0,0,0));z-index:40}.sback,.snext{font:inherit;font-weight:800;border:0;border-radius:16px;padding:15px;cursor:pointer;text-align:center;text-decoration:none}.sback{flex:1;background:rgba(255,255,255,.2);color:#fff}.sback[disabled]{opacity:.3}.snext{flex:2.4;background:#fff;color:#2b2d6e;font-size:18px;display:block}",
+".story .pc{margin:6px 0}","body:has(.story) header.top,body:has(.story) #nav{display:none}",
 ".av{--h:200;position:relative;width:44px;height:44px;border-radius:50%;flex:none;overflow:hidden;background:linear-gradient(135deg,hsl(var(--h) 70% 45%),hsl(calc(var(--h) + 50) 70% 35%));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:16px}.av.big{width:116px;height:116px;font-size:36px;border:4px solid rgba(255,255,255,.85);box-shadow:0 6px 20px rgba(0,0,0,.35)}.av.sm{width:28px;height:28px;font-size:11px}.av .avi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}",
 ".whos{margin:6px 0 14px}.whos .wh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.whos small{opacity:.7}.pcar{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;-webkit-overflow-scrolling:touch}.pcar>.pc{flex:0 0 84%;scroll-snap-align:center}",
 ".pc{border-radius:20px;cursor:pointer;color:#fff;background:linear-gradient(160deg,#3b2a6b,#7a3a5c 55%,#c2553a);box-shadow:0 8px 24px rgba(0,0,0,.25);user-select:none;-webkit-tap-highlight-color:transparent}.pc .fr{padding:20px 16px 14px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}.pc .pn{font-size:21px;font-weight:800;margin-top:6px}.pc .pr{font-size:13px;opacity:.85}.pc .phk{margin-top:8px;font-size:17px;font-weight:700;line-height:1.35;background:rgba(0,0,0,.22);padding:10px 12px;border-radius:14px}.pc .pbadge{font-size:13px;font-weight:700;background:#f2c14e;color:#3a2a00;padding:3px 10px;border-radius:99px}.pc .ptap{font-size:12px;opacity:.75;margin-top:6px}",
@@ -508,7 +521,7 @@ function vSess(n, k){
   if(k!==undefined && k!==null && !isNaN(k)) sp.step = Math.max(0, Math.min(steps.length-1, k));
   var i = sp.step, st = steps[i], h = H(); h.here = {n:n, step:i};
   var dots = steps.map(function(x, j){ return '<button class="sdot'+(j===i?' on':'')+(j<i?' done':'')+'" data-st="sstep|'+n+'|'+j+'" aria-label="'+esc(x.name)+'"></button>'; }).join("");
-  var head = '<div class="phead"><a href="#st/map">‹ Map</a><span>S'+s.n+' · '+esc(s.title)+'</span></div><div class="row"><b>'+esc(st.name)+'</b><span class="pill todo">'+(i+1)+'/'+steps.length+' · ≈'+st.min+' min</span></div><div class="sdots">'+dots+'</div>'+modeToggle()+(i===0?modeBanner(s):'');
+  var head = '<div class="phead"><a href="#st/map">‹ Map</a><span>S'+s.n+' · '+esc(s.title)+'</span></div><div class="row"><b>'+esc(st.name)+'</b><span class="pill todo">'+(i+1)+'/'+steps.length+' · ≈'+st.min+' min</span></div><div class="sdots">'+dots+'</div>'+modeToggle()+(i===0?playBtn(n)+modeBanner(s):'');
   var body = "", key = "s"+p.steps.indexOf(st);
   if(st.type==="hook"){
     body = '<div class="phero tall"><div class="plane">'+(st.emoji||'✈️')+'</div><div class="lead rise">Session '+s.n+' · key question</div><div class="hq rise" style="animation-delay:.2s">'+esc(s.q)+'</div><div class="rise" style="animation-delay:.5s">'+esc(st.sub)+'</div></div>'+
@@ -596,7 +609,7 @@ function vFixes(n){
 }
 function vMap(){
   var h = H(), here = h.here, hs = here ? sessByN(here.n) : null;
-  var out = '<div class="hr stack"><h1>Map</h1>';
+  var out = '<div class="hr stack"><h1>Map</h1>'+replayBanner();
   if(hs) out += '<div class="card" style="border-color:var(--deep)"><div class="lead">📍 You are here</div><b>S'+hs.n+' · '+esc(hs.title)+'</b>'+(hs.path?'<div>Step '+(here.step+1)+' of '+pathSteps(hs).length+': '+esc(stepName(pathSteps(hs)[here.step]))+'</div>':'')+'<a class="btn" href="#st/s/'+hs.n+'">Continue</a></div>';
   out += (D.map||[{label:"Sessions", desc:"", sess:D.sess.map(function(s){ return s.n; })}]).map(function(g){
     return '<h2 style="margin-bottom:0">'+esc(g.label)+'</h2>'+(g.desc?'<div class="lead">'+esc(g.desc)+'</div>':'')+
@@ -610,6 +623,152 @@ function vMap(){
   return out+'<p class="lead"><a href="#st/overview">All theory cards (reference)</a> · <a href="#st/cases">All class cases</a></p></div>';
 }
 
+/* ---------- stories player: one idea per screen ---------- */
+function PL(n){ var h = H(); if(!h.play) h.play = {}; if(!h.play[n]) h.play[n] = {i:0, ans:{}}; return h.play[n]; }
+function REP(){ var h = H(); if(!h.rep) h.rep = {}; return h.rep; }
+function today(){ var d = new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+function addDays(k){ var d = new Date(); d.setDate(d.getDate()+k); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+function repDue(){ var r = REP(), t = today(); return Object.keys(r).filter(function(k){ return r[k].due <= t; }); }
+
+function buildScreens(s){
+  var out = [], seen = {}, lines = [], cu = MODE()==='curious';
+  var add = function(o){ out.push(o); };
+  var quiz = function(it, id, tone){ if(!it || !it.opts) return; add({k:'quiz', tone:tone||'quiz', id:id, q:it.text, icon:it.icon, opts:it.opts, a:+it.a, fb:it.fb}); };
+  var people = function(st){ whoIn(st).forEach(function(pp){ if(!seen[pp.n]){ seen[pp.n] = 1; if(cu || out.length < 400) add({k:'person', tone:'person', pp:pp}); } }); };
+  var slides = function(st, key){ (st.fix||[]).forEach(function(x, i){ add({k:'slide', tone:'slide', x:x, id:key+'f'+i}); }); };
+  s.path.steps.forEach(function(st, si){
+    var key = 's'+si;
+    if(!cu && isCur(st)) return;
+    if(st.type==='hook'){
+      add({k:'title', tone:'hook', kick:'Session '+s.n, h:s.q, b:st.sub, emoji:st.emoji});
+      if(st.tools && st.tools.length) add({k:'tools', tone:'hook', tools:st.tools});
+    } else if(st.type==='story'){
+      add({k:'title', tone:'story', kick:'The timeline', h:st.title, b:st.sub, emoji:'⏳'});
+      st.nodes.forEach(function(nd, j){ add({k:'node', tone:'story', nd:nd}); if(nd.line) lines.push(nd.line); });
+    } else if(st.type==='moment'){
+      add({k:'title', tone:'moment', kick:st.kicker, h:st.title, b:st.sub, wiki:st.wiki, emoji:'💥'});
+      var at = +st.at || st.scenes.length;
+      st.scenes.slice(0, at).forEach(function(sc){ add({k:'text', tone:'moment', b:sc}); });
+      if(st.predict) quiz(st.predict, key+'p', 'guess');
+      st.scenes.slice(at).forEach(function(sc){ add({k:'text', tone:'moment', b:sc}); });
+      if(st.proves) add({k:'text', tone:'moment', lab:'💡 What it proves', b:st.proves});
+      if(st.now) add({k:'text', tone:'moment', lab:'📰 What happened next', b:st.now});
+      if(st.line) add({k:'line', tone:'line', t:st.line, id:key+'l'});
+      if(cu && st.video) add({k:'video', tone:'moment', v:st.video});
+    } else if(st.type==='tale'){
+      add({k:'title', tone:'moment', kick:st.kicker, h:st.title, b:st.sub, emoji:'📖'});
+      st.scenes.forEach(function(sc, q){ add({k:'text', tone:'moment', lab:sc.h, b:sc.t, wiki:sc.wiki, bars:sc.bars}); if(sc.poll) quiz({text:sc.poll.q, opts:sc.poll.opts, a:sc.poll.a, fb:sc.poll.fb, icon:'🤔'}, key+'q'+q, 'guess'); });
+      if(cu && st.video) add({k:'video', tone:'moment', v:st.video});
+    } else if(st.type==='concept'){
+      people(st);
+      var th = (D.th||{})[st.id] || {}, ex = (D.explain||{})[st.id];
+      add({k:'title', tone:'concept', kick:'New tool', h:(st.icon?st.icon+' ':'')+st.name, b:st.short});
+      if(ex){ add({k:'text', tone:'concept', lab:'💬 In plain words', b:ex[0]}); add({k:'text', tone:'concept', lab:'🖼️ Picture it', b:ex[1]}); }
+      if(st.task) st.task.items.forEach(function(it, j){ quiz(it, key+'t'+j, 'quiz'); });
+      if(ex) add({k:'text', tone:'line', lab:'🎯 In the exam', b:ex[2]});
+      var ln = th.ex ? String(th.ex).replace(/^"|"$/g,'') : null;
+      if(ln){ add({k:'line', tone:'line', t:ln, id:key+'l'}); lines.unshift(ln); }
+      if(cu && st.video) add({k:'video', tone:'concept', v:st.video});
+      slides(st, key);
+    } else if(st.type==='beef'){
+      add({k:'vs', tone:'fight', st:st, id:key});
+      add({k:'vs2', tone:'fight', st:st, id:key});
+      if(st.line) lines.push(st.line);
+    } else if(st.type==='deeper'){
+      slides(st, key);
+    } else if(st.type==='check'){
+      add({k:'title', tone:'quiz', kick:'Quick fire', h:'Can you still remember?', b:'Short questions on what you just met. Wrong answers come back tomorrow, in a 2-minute replay.', emoji:'⚡'});
+      st.task.items.forEach(function(it, j){ quiz(it, key+'t'+j, 'quiz'); });
+    } else if(st.type==='exam'){
+      var g = whoGame(s); if(g){ add({k:'title', tone:'person', kick:'Game', h:"Who's who?", b:'Match each idea to the person. Names in an essay are cheap marks.', emoji:'🧠'}); g.items.forEach(function(it, j){ quiz(it, key+'who'+j, 'person'); }); }
+    }
+  });
+  add({k:'recap', tone:'hook', lines:lines.slice(0, 3)});
+  var res = [], since = 0, parts = 1;
+  out.forEach(function(x, j){ if(since >= 14 && x.k==='title' && j < out.length-1){ res.push({k:'break', tone:'line', part:parts}); parts++; since = 0; } res.push(x); since++; });
+  res.forEach(function(x){ if(x.k==='break') x.of = parts; });
+  return res;
+}
+
+var TONES = {hook:['#2b2d6e','#6a3fa0'], story:['#3b2a6b','#7a3a8c'], moment:['#5a2a5c','#c2553a'], concept:['#14406b','#2f7bbf'], person:['#7a2a5c','#e0603f'], fight:['#7a1f2b','#2b3f8f'], line:['#0f4d34','#2f8f62'], quiz:['#6b4a0f','#c98a1a'], guess:['#6b2a0f','#d2662a'], slide:['#2d3540','#4b5a6b']};
+function scrHtml(n, sc, i, pl){
+  var a = pl.ans[i], h = '', b = function(t){ return '<p class="sb">'+esc(t)+'</p>'; };
+  if(sc.k==='title') h = (sc.wiki?wikiImg(sc.wiki,'simg'):'<div class="semo">'+(sc.emoji||'✨')+'</div>')+(sc.kick?'<div class="sk">'+esc(sc.kick)+'</div>':'')+'<div class="sh">'+esc(sc.h)+'</div>'+(sc.b?b(sc.b):'');
+  else if(sc.k==='tools') h = '<div class="sk">Today you get</div>'+sc.tools.map(function(t){ return '<div class="stool"><span>'+(t.icon||'🔧')+'</span><div><b>'+esc(t.name)+'</b><small>'+esc(t.gives)+'</small></div></div>'; }).join('');
+  else if(sc.k==='text') h = (sc.wiki?wikiImg(sc.wiki,'simg'):'')+(sc.lab?'<div class="sk">'+esc(sc.lab)+'</div>':'')+b(sc.b)+
+    (sc.bars?'<div class="bars">'+sc.bars.map(function(x, bi){ return '<div class="bar"><span>'+esc(x[0])+'</span><div class="bt"><div class="bf" style="width:'+Math.max(2, x[1]/x[2]*100)+'%;animation-delay:'+(bi*0.25)+'s"></div></div><b>'+esc(x[3])+'</b></div>'; }).join('')+'</div>':'');
+  else if(sc.k==='node'){ var nd = sc.nd;
+    h = '<div class="syear">'+esc(nd.year)+'</div><div class="snode">'+avatar(nd.who, nd.wiki, 'big')+'<div class="sh2">'+esc(nd.who)+'</div></div>'+(nd.fame?'<div class="pbadge">🏆 '+esc(nd.fame)+'</div>':'')+b(nd.idea)+(nd.sig?'<div class="sgold"><b>Why this prize matters</b><br>'+esc(nd.sig)+'</div>':'')+(nd.gives?'<div class="sk">You get: '+esc(nd.gives)+'</div>':''); }
+  else if(sc.k==='person') h = '<div class="sk">Meet the person</div>'+personCard(sc.pp)+'<p class="shint">Tap the card to flip it.</p>';
+  else if(sc.k==='quiz'){
+    h = '<div class="sk">'+(sc.tone==='guess'?'🤔 Your guess first':sc.tone==='person'?'🧠 Who is it?':'⚡ Your turn')+'</div><div class="sh3">'+esc(sc.q)+'</div><div class="sopts">'+order(sc.opts.length, sc.id).map(function(k){
+      var cls = a===undefined ? '' : (k===sc.a ? ' right' : (k===a ? ' wrong' : ' dim'));
+      return '<button class="sopt'+cls+'" '+(a!==undefined?'disabled ':'')+'data-st="pans|'+n+'|'+i+'|'+k+'">'+esc(sc.opts[k])+'</button>'; }).join('')+'</div>'+
+      (a!==undefined?'<div class="sfb">'+(a===sc.a?'✓ ':'✗ Not quite. ')+esc(sc.fb||'')+(a!==sc.a?'<br><small>This one comes back in tomorrow\'s replay.</small>':'')+'</div>':'');
+  }
+  else if(sc.k==='line'){ var shown = a!==undefined;
+    h = '<div class="sk">✍️ Your exam line</div>'+(shown?'<div class="sline">'+esc(sc.t)+'</div><p class="shint">Read it once out loud. Saying it beats re-reading it.</p>':'<p class="sb">Before you look: how would you say this in one exam sentence? Think it, then reveal.</p><button class="sopt big" data-st="pans|'+n+'|'+i+'|1">Reveal the line</button>'); }
+  else if(sc.k==='video') h = '<div class="sk">🎬 Watch</div>'+ytHtml(sc.v)+'<p class="sb">'+esc(sc.v.title)+(sc.v.note?' · '+esc(sc.v.note):'')+'</p>';
+  else if(sc.k==='slide'){ var x = sc.x;
+    h = '<div class="sk">🔎 Check your slide · '+esc(x.where)+'</div>'+(x.slide?'<div class="slideimg" data-slide="'+esc(x.slide.doc)+'" data-pg="'+x.slide.page+'"><div class="lead">Loading your slide…</div></div>':'')+'<p class="sb"><b>It says:</b> '+esc(x.says)+'</p>'+
+      '<div class="sopts">'+order(4, sc.id).map(function(k){ var cls = a===undefined ? '' : (k===+x.v ? ' right' : (k===a ? ' wrong' : ' dim'));
+        return '<button class="sopt'+cls+'" '+(a!==undefined?'disabled ':'')+'data-st="pans|'+n+'|'+i+'|'+k+'">'+esc(FIXO[k])+'</button>'; }).join('')+'</div>'+
+      (a!==undefined?'<div class="sfb"><b>What I found:</b> '+esc(x.actually)+'<div class="sowhat"><b>🎯 For your exam</b><br>'+esc(FIXSO[+x.v])+(x.why?' '+esc(x.why):'')+'</div></div>':''); }
+  else if(sc.k==='vs'){ var st = sc.st;
+    h = '<div class="sk">🥊 The beef</div><div class="sh3">'+esc(st.q)+'</div><div class="vs">'+[st.a, st.b].map(function(x, j){ return (j?'<div class="vsx">VS</div>':'')+'<div class="corner '+(j?'blue':'red')+'">'+avatar(x.n, x.w, 'big')+'<div class="cn">'+esc(x.n)+'</div></div>'; }).join('')+'</div>'+
+      '<div class="claim red">'+esc(st.a.claim)+'</div><div class="claim blue">'+esc(st.b.claim)+'</div>'+
+      '<div class="sopts two">'+[st.a, st.b].map(function(x, k){ var cls = a===undefined ? '' : (k===a ? ' right' : ' dim'); return '<button class="sopt'+cls+'" '+(a!==undefined?'disabled ':'')+'data-st="pans|'+n+'|'+i+'|'+k+'">'+(k?'🔵 ':'🔴 ')+'I\'m with '+esc(x.n.split(' & ')[0].split(' ').slice(-1)[0])+'</button>'; }).join('')+'</div>'; }
+  else if(sc.k==='vs2'){ var s2 = sc.st, eo = [s2.a.n, s2.b.n, 'Both, on different points'];
+    h = '<div class="sk">Round 2: the evidence</div><div class="claim red"><b>'+esc(s2.a.n)+':</b> '+esc(s2.a.ev)+'</div><div class="claim blue"><b>'+esc(s2.b.n)+':</b> '+esc(s2.b.ev)+'</div><div class="sh3">Who does the evidence favour?</div><div class="sopts">'+order(3, sc.id+'e').map(function(k){
+      var cls = a===undefined ? '' : (k===+s2.win ? ' right' : (k===a ? ' wrong' : ' dim')); return '<button class="sopt'+cls+'" '+(a!==undefined?'disabled ':'')+'data-st="pans|'+n+'|'+i+'|'+k+'">'+esc(eo[k])+'</button>'; }).join('')+'</div>'+
+      (a!==undefined?'<div class="sfb"><b>⚖️ Verdict:</b> '+esc(s2.verdict)+'</div><div class="sline">'+esc(s2.line)+'</div>':''); }
+  else if(sc.k==='break') h = '<div class="semo">🌿</div><div class="sh">Part '+sc.part+' of '+sc.of+' done</div><p class="sb">Good place for a short break: stand up, drink some water. Your place is saved, so you can close this and come back later.</p><p class="sb">Or keep going while you\'re in the flow.</p>';
+  else if(sc.k==='recap'){ var due = repDue().length;
+    h = '<div class="semo">🏁</div><div class="sh">Done. Three lines to keep</div>'+sc.lines.map(function(l){ return '<div class="sline">'+esc(l)+'</div>'; }).join('')+
+      '<p class="sb">'+(due?'Your replay has '+due+' card'+(due>1?'s':'')+' waiting, including what you missed today. It takes about '+Math.max(1, Math.round(due*0.4))+' minutes.':'Anything you missed today comes back tomorrow in a short replay. No streaks, no pressure: it waits until you\'re ready.')+'</p>'+
+      '<a class="sopt big" href="#st/s/'+n+'">See the full session (writing tasks and cases)</a>'; }
+  return h;
+}
+function needsAns(sc){ return sc.k==='quiz' || sc.k==='slide' || sc.k==='vs' || sc.k==='vs2' || sc.k==='line'; }
+function vPlay(n){
+  var s = sessByN(n); if(!s || !s.path) return vMap();
+  var scr = buildScreens(s), pl = PL(n); if(pl.i >= scr.length) pl.i = scr.length-1; if(pl.i < 0) pl.i = 0;
+  var i = pl.i, sc = scr[i], tn = TONES[sc.tone] || TONES.hook, left = Math.max(1, Math.round((scr.length - i) * 0.35));
+  var seg = '<div class="segs">'+scr.map(function(x, j){ return '<i class="'+(j<i?'d':j===i?'o':'')+'"></i>'; }).join('')+'</div>';
+  var blocked = needsAns(sc) && pl.ans[i]===undefined && sc.k!=='line';
+  return '<div class="story" style="--t1:'+tn[0]+';--t2:'+tn[1]+'">'+seg+'<div class="stop"><a href="#st/s/'+n+'">✕</a><span>S'+s.n+' · about '+left+' min left</span></div>'+
+    '<div class="scard rise" data-swipe="'+n+'">'+scrHtml(n, sc, i, pl)+'</div>'+
+    '<div class="snav"><button class="sback" data-st="pgo|'+n+'|'+(i-1)+'" '+(i===0?'disabled':'')+'>Back</button>'+(i < scr.length-1 ? '<button class="snext" data-st="pgo|'+n+'|'+(i+1)+'">'+(blocked?'Skip':'Next')+'</button>' : '<a class="snext" href="#st/map">Finish</a>')+'</div></div>';
+}
+function vReplay(){
+  var r = REP(), ids = repDue();
+  if(!ids.length) return '<div class="story" style="--t1:#0f4d34;--t2:#2f8f62"><div class="scard"><div class="semo">🌱</div><div class="sh">Nothing to replay right now</div><p class="sb">Cards you miss in a session come back here the next day, then after 3, 7 and 14 days once you get them right. Missing a day changes nothing: they simply wait.</p><a class="sopt big" href="#st/map">Back to the sessions</a></div></div>';
+  var id = ids[0], c = r[id], st = H().rq || (H().rq = {});
+  var a = st[id];
+  var h = '<div class="sk">🔁 Replay · '+ids.length+' left</div><div class="sh3">'+esc(c.q)+'</div><div class="sopts">'+order(c.opts.length, id+'r').map(function(k){ var cls = a===undefined ? '' : (k===c.a ? ' right' : (k===a ? ' wrong' : ' dim'));
+    return '<button class="sopt'+cls+'" '+(a!==undefined?'disabled ':'')+'data-st="rans|'+encodeURIComponent(id)+'|'+k+'">'+esc(c.opts[k])+'</button>'; }).join('')+'</div>'+(a!==undefined?'<div class="sfb">'+(a===c.a?'✓ ':'✗ ')+esc(c.fb||'')+'</div><button class="snext" data-st="rnext|'+encodeURIComponent(id)+'">Next</button>':'');
+  return '<div class="story" style="--t1:#0f4d34;--t2:#2f8f62"><div class="stop"><a href="#st/map">✕</a><span>Replay</span></div><div class="scard rise">'+h+'</div></div>';
+}
+function playClick(a, y){
+  if(a[0]==="pgo"){ var p0 = PL(a[1]); p0.i = +a[2]; save(); FL.render(); window.scrollTo(0, 0); return true; }
+  if(a[0]==="pans"){ var s = sessByN(a[1]), scr = buildScreens(s), pl = PL(a[1]), i = +a[2], k = +a[3], sc = scr[i]; if(pl.ans[i]!==undefined) return true;
+    pl.ans[i] = k;
+    if(sc.k==='quiz' && k!==sc.a){ REP()['s'+a[1]+'|'+sc.id] = {q:sc.q, opts:sc.opts, a:sc.a, fb:sc.fb, box:0, due:addDays(1)}; }
+    save(); FL.render(); window.scrollTo(0, y); return true; }
+  if(a[0]==="rans"){ var id = decodeURIComponent(a[1]), c = REP()[id], rq = H().rq || (H().rq = {}); rq[id] = +a[2];
+    if(+a[2]===c.a){ c.box = Math.min(4, (c.box||0)+1); c.due = addDays([1,3,7,14,30][c.box]); } else { c.box = 0; c.due = addDays(1); }
+    save(); FL.render(); return true; }
+  if(a[0]==="rnext"){ var id2 = decodeURIComponent(a[1]), rq2 = H().rq || {}; delete rq2[id2]; save(); FL.render(); return true; }
+  return false;
+}
+function playBtn(n){ var s = sessByN(n); if(!s || !s.path) return ''; var c = buildScreens(s).length, pl = PL(n);
+  return '<a class="playbtn" href="#st/play/'+n+'"><b>▶ '+(pl.i>0?'Continue':'Play')+' as stories</b><small>'+c+' short screens · about '+Math.round(c*0.35)+' min · tap through, one idea at a time</small></a>'; }
+function replayBanner(){ var d = repDue().length; return d ? '<a class="playbtn rep" href="#st/replay"><b>🔁 '+d+' card'+(d>1?'s':'')+' to replay</b><small>About '+Math.max(1, Math.round(d*0.4))+' min. What you missed, back for a second go.</small></a>' : ''; }
+function swipeInit(){ var el = document.querySelector('.scard[data-swipe]'); if(!el) return; var x0 = null;
+  el.addEventListener('touchstart', function(e){ x0 = e.touches[0].clientX; }, {passive:true});
+  el.addEventListener('touchend', function(e){ if(x0===null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if(Math.abs(dx) < 70) return;
+    var btn = document.querySelector(dx < 0 ? '.snav .snext' : '.snav .sback'); if(btn && !btn.disabled) btn.click(); }, {passive:true}); }
+
 /* ---------- router ---------- */
 function view(r){
   if(tick){ clearInterval(tick); tick = null; }
@@ -621,6 +780,8 @@ function view(r){
   if(r==="st/cases") return vClassCases();
   if(r==="st/map") return vMap();
   if((m = r.match(/^st\/fix\/(\d+)$/))) return vFixes(m[1]);
+  if((m = r.match(/^st\/play\/(\d+)$/))) return vPlay(m[1]);
+  if(r==="st/replay") return vReplay();
   if((m = r.match(/^st\/s\/(\d+)(?:\/(\d+))?$/))) return vSess(m[1], m[2]!==undefined ? +m[2] : null);
   if(r==="st/coverage" && D.coverage) return vCoverage();
   if(r==="st/drill") return vDrills();
@@ -633,7 +794,7 @@ function view(r){
 var ctimer = null;
 function loadWiki(){ var els = document.querySelectorAll('img[data-wiki]'); Array.prototype.forEach.call(els, function(im){ var t = im.getAttribute('data-wiki'); var put = function(j){ if(j && j.thumbnail && j.thumbnail.source){ im.src = j.thumbnail.source; im.style.display = ''; im.title = j.title || ''; } };
   if(WIKI[t]!==undefined){ put(WIKI[t]); return; } WIKI[t] = null; fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(t)).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ WIKI[t] = j; put(j); }).catch(function(){}); }); }
-function after(r){ setTimeout(loadWiki, 30);
+function after(r){ setTimeout(loadWiki, 30); setTimeout(swipeInit, 30);
   var m = r.match(/^st\/paper\/(\d)$/);
   if(m && !P(m[1]).done){
     var p = P(m[1]);
@@ -655,6 +816,7 @@ app.addEventListener("click", function(e){
   var b = e.target.closest("[data-st]"); if(!b) return;
   e.stopPropagation();
   var a = b.dataset.st.split("|"), y = window.scrollY;
+  if(playClick(a, y)) return;
   if(a[0]==="ans"){ var p = P(a[1]); if(p.done) return; p.ans[+a[2]] = +a[3]; save(); FL.render(); window.scrollTo(0, y); return; }
   if(a[0]==="submit"){ var p2 = P(a[1]), ids = D.papers[a[1]], h = H();
     ids.forEach(function(id, i){ h.log[id] = {t:Date.now(), miss:p2.ans[i]!==QI[id].a}; });
