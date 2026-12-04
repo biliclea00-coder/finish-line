@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<style>body.home footer{display:none}.sched{background:#1f3d32;color:#fff;border-radius:20px;padding:16px}.sched h2{margin:0 0 10px;font-size:17px}.sr{display:flex;gap:12px;padding:12px 0;border-top:1px solid rgba(255,255,255,.15);color:#fff;text-decoration:none}.sd{flex:0 0 64px;font-weight:800;font-size:14px;line-height:1.2}.sm{display:flex;flex-direction:column;gap:3px;font-size:14px}.sm b{font-size:16px}.sm span{opacity:.85}.sm .st{opacity:1}.sm s{opacity:.5;margin-left:4px}.sched .note{color:#cfe3da;margin:8px 0 0}.subj{display:flex;flex-direction:column;gap:14px;margin-top:10px}.subj a{display:block;padding:26px 22px;border-radius:20px;background:#fff;border:1px solid var(--line);font-size:24px;font-weight:800;color:inherit;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.06)}.arch{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#fff4d6;border:1px solid #f2c14e;color:#4a3500;border-radius:14px;padding:10px 14px;font-size:14px}.arch a{font-weight:800;color:#4a3500;white-space:nowrap}html,body,button,a{touch-action:manipulation}
+<style>body.home footer{display:none}.dmbar{position:sticky;top:0;z-index:5;display:flex;gap:6px;align-items:center;background:var(--bg,#f2f2ee);padding:8px 0}.dmbar a{font-size:22px;text-decoration:none;padding:4px 8px}.dmbar input{flex:1;font-size:18px;padding:12px 14px;border-radius:14px;border:2px solid #1f3d32;min-width:0}.dmbar button{font-size:18px;border:0;background:#1f3d32;color:#fff;border-radius:12px;padding:10px 12px}.dmr{display:flex;gap:8px;padding:10px 4px;border-bottom:1px solid var(--line);font-size:16px;line-height:1.45}.dms{flex:0 0 28px;font-weight:800;font-size:12px;opacity:.6;padding-top:3px}.dmx{color:#b3261e}.dmr mark{background:#ffe27a;padding:0 1px}.sched{background:#1f3d32;color:#fff;border-radius:20px;padding:16px}.sched h2{margin:0 0 10px;font-size:17px}.sr{display:flex;gap:12px;padding:12px 0;border-top:1px solid rgba(255,255,255,.15);color:#fff;text-decoration:none}.sd{flex:0 0 64px;font-weight:800;font-size:14px;line-height:1.2}.sm{display:flex;flex-direction:column;gap:3px;font-size:14px}.sm b{font-size:16px}.sm span{opacity:.85}.sm .st{opacity:1}.sm s{opacity:.5;margin-left:4px}.sched .note{color:#cfe3da;margin:8px 0 0}.subj{display:flex;flex-direction:column;gap:14px;margin-top:10px}.subj a{display:block;padding:26px 22px;border-radius:20px;background:#fff;border:1px solid var(--line);font-size:24px;font-weight:800;color:inherit;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.06)}.arch{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#fff4d6;border:1px solid #f2c14e;color:#4a3500;border-radius:14px;padding:10px 14px;font-size:14px}.arch a{font-weight:800;color:#4a3500;white-space:nowrap}html,body,button,a{touch-action:manipulation}
 /* Layout idea: one narrow column, phone first. The course map is home; every topic is a ladder; a running-track lane marks the finish line. */
 :root{
   --bg:#F3F5F1; --surface:#FFFFFF; --ink:#16211C; --muted:#5C6B63; --line:#D9DFD8;
@@ -1413,7 +1413,29 @@ function vHome(){
   var L = [["IFRS","#map"],["HRM","#hr"],["Strategy","#st"],["Data-Driven Marketing","#dm"]];
   return h+'<div class="subj">'+L.map(function(x){ return '<a href="'+x[1]+'">'+x[0]+'</a>'; }).join("")+'</div>';
 }
-function vDm(){ return '<a class="back" href="#home">← All subjects</a><div class="stack"><h1>Data-Driven Marketing</h1><p class="lead">The study line for this subject is being built.</p></div>'; }
+function vDm(){
+  var r = route();
+  if(r==="dm/q1" || r==="dm/q2"){ var q = r==="dm/q1" ? 1 : 2, ss = q===1 ? [1,2,3,4,5] : [6,7,8,9,10];
+    var rows = (window.DMF||[]).filter(function(f){ return ss.indexOf(f[0])>=0; });
+    return '<div class="dmq"><div class="dmbar"><a href="#dm">←</a><input id="dmsearch" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Quiz '+q+' · type a keyword (S'+ss[0]+'–'+ss[ss.length-1]+')"><button id="dmclear" type="button">✕</button></div>'+
+      '<p class="note" id="dmcount">'+rows.length+' facts. Type 1–2 words from the question. ✗ marks a common FALSE version.</p><div id="dmrows">'+
+      rows.map(function(f){ return '<div class="dmr" data-t="'+esc((f[1]+' '+f[2]).toLowerCase())+'"><span class="dms">S'+f[0]+'</span><span class="dmt">'+esc(f[2]).replace(/✗/g,'<b class="dmx">✗</b>')+'</span></div>'; }).join("")+'</div></div>';
+  }
+  return '<a class="back" href="#home">← All subjects</a><div class="stack"><h1>Data-Driven Marketing</h1><p class="lead">Exam Tue 15 Dec, 10:00, room B-122 (you finish at 12:00). One double-sided A4 cheat sheet and the ESCP calculator allowed.</p></div>'+
+    '<a class="btn" href="#dm/q1">Quiz 1 search · Sessions 1–5</a><a class="btn" href="#dm/q2">Quiz 2 search · Sessions 6–10</a>'+
+    '<section class="card"><h2>Exam prep</h2><p class="lead">Coming next, after the quizzes.</p></section>';
+}
+
+function dmSearchInit(){
+  var inp = document.getElementById("dmsearch"), box = document.getElementById("dmrows"), cnt = document.getElementById("dmcount"); if(!inp) return;
+  var rows = [].slice.call(box.querySelectorAll(".dmr")), orig = rows.map(function(x){ return x.querySelector(".dmt").innerHTML; });
+  function run(){ var ws = inp.value.toLowerCase().split(/[^a-z0-9%€²-]+/).filter(function(w){ return w.length>1; }), n = 0;
+    rows.forEach(function(x, i){ var ok = ws.every(function(w){ return x.dataset.t.indexOf(w)>=0; }); x.style.display = ok ? "" : "none"; if(ok) n++;
+      var h = orig[i]; if(ws.length) ws.forEach(function(w){ h = h.replace(new RegExp("("+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")(?![^<]*>)","gi"), "<mark>$1</mark>"); }); x.querySelector(".dmt").innerHTML = h; });
+    cnt.textContent = ws.length ? n+" match"+(n===1?"":"es") : rows.length+" facts. Type 1–2 words from the question. ✗ marks a common FALSE version."; }
+  inp.addEventListener("input", run);
+  document.getElementById("dmclear").addEventListener("click", function(){ inp.value = ""; run(); inp.focus(); });
+}
 function archBar(name){ return '<div class="arch"><span>📦 <b>Archive</b> · the '+name+' exam is over. Everything is kept as it was.</span><a href="#home">◂ All subjects</a></div>'; }
 /* ================= views ================= */
 var app = document.getElementById("app"), nav = document.getElementById("nav"), tick = null;
@@ -2325,20 +2347,21 @@ function render(){
   if(tick){ clearInterval(tick); tick = null; }
   killCity();
   var r = route(), m = r.match(/^topic-(\d)$/), msol = r.match(/^solution\/([0-9a-z]+)$/), mcard = r.match(/^cards\/([a-z0-9,-]+)$/);
-  var cxm = r.match(/^(hr|st)(\/|$)/) || r.match(/^doc\/(hr|st)-/), cx = cxm ? cxm[1] : null, tabs = cx ? CTABS[cx] : r==="home" ? [] : [["home","◂ All subjects"]].concat(TABS);
+  var cxm = r.match(/^(hr|st)(\/|$)/) || r.match(/^doc\/(hr|st)-/), cx = cxm ? cxm[1] : null, tabs = cx ? CTABS[cx] : r==="home" ? [] : /^dm(\/|$)/.test(r) ? [["home","◂ All subjects"],["dm","Overview"],["dm/q1","Quiz 1 search"],["dm/q2","Quiz 2 search"]] : [["home","◂ All subjects"]].concat(TABS);
   nav.innerHTML = tabs.map(function(x){ var cur = (cx ? ctabCur(x, r, cx) : x[0]===r) || (x[0]==="plan" && /^plan\//.test(r)) || (x[0]==="map" && (m || /^doc\//.test(r) || /^solution\//.test(r) || r==="practice" || r==="level-check" || r==="context-check")); return '<a href="#'+x[0]+'"'+(cur?' aria-current="page"':'')+'>'+x[1]+'</a>'; }).join("");
   var dr = docRoute(r);
   if(!dr && DV.err){ DV.err = ""; DV.id = ""; }
   if(dr){ openDoc(dr); if(DV.doc && DV.id===dr.id){ S.docPos[dr.id] = dr.page; saveLocal(); } }
   var isPlan = /^plan(\/|$)/.test(r) || r==="journal";
   var isHrV = /^(hr|st)(\/|$)/.test(r), cxv = isHrV ? r.split("/")[0] : "";
-  var v = isHrV ? (window.FLC && window.FLC[cxv] ? window.FLC[cxv].view(r) : '<p class="lead">Loading…</p>') : isPlan ? (window.FLPlan ? window.FLPlan.view(r) : '<p class="lead">Loading the planner…</p>') : dr ? vDoc(dr) : m ? (vTopic(+m[1]) + openQsHtml(+m[1])) : msol ? vSolution(msol[1]) : mcard ? vCards(mcard[1]) : ({home:vHome, dm:vDm, map:vMap, cheat:vCheat, "slidex-t4":vSlideEx, "intang-t3":vIntang, "malaga-t3":vMalaga, universe:vUniverse, practice:vPractice, "level-check":vCheck, "context-check":vContext, reading:vReading, "dev-notes":vDev, account:vAccount}[r] || vMap)();
-  if(cxv==="hr") v = archBar("HRM") + v; else if(!isHrV && r!=="home" && r!=="dm" && r!=="account" && r!=="dev-notes" && !(dr && /^(st|hr)-/.test(dr.id))) v = archBar("IFRS") + v;
-  document.body.classList.toggle("home", r==="home");
+  var v = isHrV ? (window.FLC && window.FLC[cxv] ? window.FLC[cxv].view(r) : '<p class="lead">Loading…</p>') : isPlan ? (window.FLPlan ? window.FLPlan.view(r) : '<p class="lead">Loading the planner…</p>') : dr ? vDoc(dr) : m ? (vTopic(+m[1]) + openQsHtml(+m[1])) : msol ? vSolution(msol[1]) : mcard ? vCards(mcard[1]) : ({home:vHome, dm:vDm, "dm/q1":vDm, "dm/q2":vDm, map:vMap, cheat:vCheat, "slidex-t4":vSlideEx, "intang-t3":vIntang, "malaga-t3":vMalaga, universe:vUniverse, practice:vPractice, "level-check":vCheck, "context-check":vContext, reading:vReading, "dev-notes":vDev, account:vAccount}[r] || vMap)();
+  if(cxv==="hr") v = archBar("HRM") + v; else if(!isHrV && r!=="home" && !/^dm/.test(r) && r!=="account" && r!=="dev-notes" && !(dr && /^(st|hr)-/.test(dr.id))) v = archBar("IFRS") + v;
+  document.body.classList.toggle("home", r==="home" || /^dm/.test(r));
   app.innerHTML = v;
   if(document.getElementById("city")) mountCity();
   if(isPlan && window.FLPlan) window.FLPlan.after(r);
   if(isHrV && window.FLC && window.FLC[cxv]) window.FLC[cxv].after(r);
+  if(/^dm\/q/.test(r)) dmSearchInit();
   if(dr && DV.doc) drawDoc(Math.min(Math.max(1, dr.page), DV.doc.numPages));
   if(msol || mcard) tick = setInterval(function(){
     var c = document.getElementById("sol-clock"); if(c && solTimer){ var l = Math.max(0, solTimer.secs - Math.floor((Date.now()-solTimer.start)/1000)); c.textContent = Math.floor(l/60)+":"+("0"+l%60).slice(-2)+(l===0?" · time's up":""); }
@@ -2531,6 +2554,7 @@ render(); setSync(); initCloud(); bookCheck().then(render);
 <script src="plan.js"></script>
 <script src="hr.js"></script>
 <script src="st.js"></script>
+<script src="dmfacts.js"></script>
 <script src="tts.js"></script>
 </body>
 </html>
