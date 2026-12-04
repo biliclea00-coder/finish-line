@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<style>html,body,button,a{touch-action:manipulation}
+<style>.arch{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#fff4d6;border:1px solid #f2c14e;color:#4a3500;border-radius:14px;padding:10px 14px;font-size:14px}.arch a{font-weight:800;color:#4a3500;white-space:nowrap}html,body,button,a{touch-action:manipulation}
 /* Layout idea: one narrow column, phone first. The course map is home; every topic is a ladder; a running-track lane marks the finish line. */
 :root{
   --bg:#F3F5F1; --surface:#FFFFFF; --ink:#16211C; --muted:#5C6B63; --line:#D9DFD8;
@@ -351,7 +351,7 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 <body>
 <div class="wrap">
   <header class="top">
-    <a class="brand" href="#map"><span class="flag" aria-hidden="true"></span>Finish Line</a>
+    <a class="brand" href="#home"><span class="flag" aria-hidden="true"></span>Finish Line</a>
     <a class="proto" id="sync" href="#account" style="text-decoration:none">Prototype</a>
   </header>
   <nav class="tabs" id="nav" aria-label="Sections"></nav>
@@ -914,7 +914,7 @@ function acct(kind){
     }
     var sess = r.data && r.data.session;
     if(!sess){ acctMsg = "Account created. Open the confirmation email, then sign in here."; render(); return; }
-    acctMsg = ""; acctPw = ""; attachSupabase(sess.user).then(function(){ go("map"); });
+    acctMsg = ""; acctPw = ""; attachSupabase(sess.user).then(function(){ go("home"); });
   }).catch(function(){ acctBusy = false; acctMsg = "The server could not be reached. Check your connection and try again."; render(); });
 }
 function forgot(){
@@ -1387,11 +1387,33 @@ function mountCity(){
   }catch(err){ killCity(); box.style.display = "none"; }
 }
 
+
+var EXAMS = [
+  {id:"st", t:"Strategy", code:"PF00", d:"2026-12-14", note:"2 h + 40 min", href:"#st", ready:true},
+  {id:"dm", t:"Data-Driven Marketing", code:"MM03", d:"2026-12-15", note:"being built next", href:null},
+  {id:"cf", t:"Corporate Finance", code:"FF01", d:"2026-12-16", note:"not built yet", href:null},
+  {id:"mc", t:"Management Control", code:"AF01", d:"2026-12-17", note:"closed book · not built yet", href:null}
+];
+var ARCH = [
+  {t:"IFRS", code:"CM01", d:"2026-11-24", href:"#map"},
+  {t:"Human Resources Management", code:"HRM", d:"2026-11-26", href:"#hr"}
+];
+function dLeft(d){ var a = new Date(today()+"T00:00:00"), b = new Date(d+"T00:00:00"); return Math.round((b-a)/864e5); }
+function fmtD(d){ return new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short", day:"numeric", month:"short"}); }
+function vHome(){
+  var h = '<div class="stack"><h1>Your exams</h1><p class="lead">Pick a subject. Finished exams move to the archive, with your notes and progress kept.</p></div>';
+  h += '<section class="card"><h2>Coming up</h2>'+EXAMS.map(function(e){ var n = dLeft(e.d);
+    var inner = '<span class="num">'+(n>=0?n:'✓')+'</span><span class="stack" style="gap:4px"><h3>'+e.t+' <span class="note">'+e.code+'</span></h3><span class="note">'+fmtD(e.d)+' · '+(n>0?'in '+n+' day'+(n===1?'':'s'):n===0?'today':'done')+' · '+e.note+'</span></span>';
+    return e.href ? '<a class="topic" href="'+e.href+'">'+inner+'</a>' : '<div class="topic" style="opacity:.55">'+inner+'</div>'; }).join('<hr style="border:0;border-top:1px solid var(--line);margin:0;width:100%">')+'<p class="note">The big number is days left.</p></section>';
+  h += '<section class="card"><h2>📦 Archive</h2>'+ARCH.map(function(a){ return '<a class="topic" href="'+a.href+'"><span class="num">✓</span><span class="stack" style="gap:4px"><h3>'+a.t+' <span class="note">'+a.code+'</span></h3><span class="note">Exam on '+fmtD(a.d)+' · done</span></span></a>'; }).join('<hr style="border:0;border-top:1px solid var(--line);margin:0;width:100%">')+'</section>';
+  return h;
+}
+function archBar(name){ return '<div class="arch"><span>📦 <b>Archive</b> · the '+name+' exam is over. Everything is kept as it was.</span><a href="#home">◂ All exams</a></div>'; }
 /* ================= views ================= */
 var app = document.getElementById("app"), nav = document.getElementById("nav"), tick = null;
 var CTABS = {
-  st:[["st","Strategy exam"],["st/drill","Case drills"],["st/cards/mixed","Cards"],["st/map","Map"],["st/cases","Class cases"],["hr","HRM (archive)"],["plan","IFRS (archive)"]],
-  hr:[["hr","HRM exam"],["hr/drill","Case drills"],["hr/cards/mixed","Cards"],["hr/overview","Theories"],["hr/cases","Class cases"],["st","Strategy ▸"],["plan","IFRS (archive)"]]
+  st:[["st","Strategy exam"],["st/drill","Case drills"],["st/cards/mixed","Cards"],["st/map","Map"],["st/cases","Class cases"],["home","◂ All exams"]],
+  hr:[["hr","HRM exam"],["hr/drill","Case drills"],["hr/cards/mixed","Cards"],["hr/overview","Theories"],["hr/cases","Class cases"],["home","◂ All exams"]]
 };
 function ctabCur(x, r, cx){
   if(x[0]===r) return true; if(!cx || x[0].indexOf(cx)!==0) return false;
@@ -1401,7 +1423,7 @@ function ctabCur(x, r, cx){
   return base===cx+"/cases" && r.indexOf(cx+"/cc")===0;
 }
 var TABS = [["plan","Plan"],["journal","Journal"],["map","Course map"],["cheat","Cheat sheet"],["cards/1,2,3,4,5","Question cards"],["universe","Universe"],["reading","Reading speed"]];
-function route(){ var h = (location.hash||"").replace("#",""); if(/access_token=|error=|type=recovery/.test(h)) return recovery ? "account" : "map"; return h || "st"; }
+function route(){ var h = (location.hash||"").replace("#",""); if(/access_token=|error=|type=recovery/.test(h)) return recovery ? "account" : "home"; return h || "home"; }
 function go(h){ if(location.hash === "#"+h){ render(); } else { location.hash = h; } window.scrollTo(0,0); }
 
 function lane(){ return TOPICS.map(function(t){ var s = topicShare(t); return '<i class="'+(s>=1?"full":"")+'">'+(s>0&&s<1?'<b style="width:'+Math.round(s*100)+'%"></b>':'')+'</i>'; }).join("")+'<span class="end"></span>'; }
@@ -1416,11 +1438,11 @@ function vMap(){
     '<label class="note" for="exam" style="display:flex;flex-direction:column;gap:4px">Exam date<input type="date" id="exam" value="'+esc(S.examDate)+'"></label></div>'+
     '<div class="lane" aria-hidden="true">'+lane()+'</div>'+
     '<p class="note"><b>'+ready+' exam-ready</b> so far: a step is exam-ready after two unaided correct answers on different days'+(half?' ('+half+' step'+(half>1?'s':'')+' already '+(half>1?'have':'has')+' the first one)':'')+'. '+(d===null?"":(d<0?"The exam date has passed. ":"Exam in "+d+" day"+(d===1?"":"s")+". "))+'One lane segment per topic.</p></section>';
-  h += doneToday()
+  if(false) h += doneToday()
     ? '<section class="card"><h2>Done for today</h2><p class="lead">Two exercises finished. The second unaided answer for each type has to be on another day, so there is nothing more to gain now.</p></section>'
     : '<a class="btn" href="#practice">Today: 2 exercises on Topic 2 · about 20 min</a>';
   if(cloud.state==="signedout") h += '<a class="btn ghost" href="#account">Sign in to save your progress on every device</a>';
-  if(!S.check || !S.check.done) h += '<a class="btn ghost" href="#level-check">Find my level in Topic 2 first</a>';
+
   h += '<section class="card"><h2>Your course in five topics</h2>'+TOPICS.map(function(t){
     var mats = ["slides","cases","solutions"], ticked = mats.filter(function(k){return S.have && S.have["t"+t.n+"-"+k];}).length;
     return '<a class="topic" href="#topic-'+t.n+'"><span class="num">'+t.n+'</span><span class="stack" style="gap:6px"><h3>'+t.title+'</h3>'+
@@ -2296,14 +2318,15 @@ function render(){
   if(tick){ clearInterval(tick); tick = null; }
   killCity();
   var r = route(), m = r.match(/^topic-(\d)$/), msol = r.match(/^solution\/([0-9a-z]+)$/), mcard = r.match(/^cards\/([a-z0-9,-]+)$/);
-  var cxm = r.match(/^(hr|st)(\/|$)/) || r.match(/^doc\/(hr|st)-/), cx = cxm ? cxm[1] : null, tabs = cx ? CTABS[cx] : [["st","Strategy exam ▸"],["hr","HRM"]].concat(TABS);
+  var cxm = r.match(/^(hr|st)(\/|$)/) || r.match(/^doc\/(hr|st)-/), cx = cxm ? cxm[1] : null, tabs = cx ? CTABS[cx] : r==="home" ? [["home","All exams"],["st","Strategy ▸"]] : [["home","◂ All exams"]].concat(TABS);
   nav.innerHTML = tabs.map(function(x){ var cur = (cx ? ctabCur(x, r, cx) : x[0]===r) || (x[0]==="plan" && /^plan\//.test(r)) || (x[0]==="map" && (m || /^doc\//.test(r) || /^solution\//.test(r) || r==="practice" || r==="level-check" || r==="context-check")); return '<a href="#'+x[0]+'"'+(cur?' aria-current="page"':'')+'>'+x[1]+'</a>'; }).join("");
   var dr = docRoute(r);
   if(!dr && DV.err){ DV.err = ""; DV.id = ""; }
   if(dr){ openDoc(dr); if(DV.doc && DV.id===dr.id){ S.docPos[dr.id] = dr.page; saveLocal(); } }
   var isPlan = /^plan(\/|$)/.test(r) || r==="journal";
   var isHrV = /^(hr|st)(\/|$)/.test(r), cxv = isHrV ? r.split("/")[0] : "";
-  var v = isHrV ? (window.FLC && window.FLC[cxv] ? window.FLC[cxv].view(r) : '<p class="lead">Loading…</p>') : isPlan ? (window.FLPlan ? window.FLPlan.view(r) : '<p class="lead">Loading the planner…</p>') : dr ? vDoc(dr) : m ? (vTopic(+m[1]) + openQsHtml(+m[1])) : msol ? vSolution(msol[1]) : mcard ? vCards(mcard[1]) : ({map:vMap, cheat:vCheat, "slidex-t4":vSlideEx, "intang-t3":vIntang, "malaga-t3":vMalaga, universe:vUniverse, practice:vPractice, "level-check":vCheck, "context-check":vContext, reading:vReading, "dev-notes":vDev, account:vAccount}[r] || vMap)();
+  var v = isHrV ? (window.FLC && window.FLC[cxv] ? window.FLC[cxv].view(r) : '<p class="lead">Loading…</p>') : isPlan ? (window.FLPlan ? window.FLPlan.view(r) : '<p class="lead">Loading the planner…</p>') : dr ? vDoc(dr) : m ? (vTopic(+m[1]) + openQsHtml(+m[1])) : msol ? vSolution(msol[1]) : mcard ? vCards(mcard[1]) : ({home:vHome, map:vMap, cheat:vCheat, "slidex-t4":vSlideEx, "intang-t3":vIntang, "malaga-t3":vMalaga, universe:vUniverse, practice:vPractice, "level-check":vCheck, "context-check":vContext, reading:vReading, "dev-notes":vDev, account:vAccount}[r] || vMap)();
+  if(cxv==="hr") v = archBar("HRM") + v; else if(!isHrV && r!=="home" && r!=="account" && r!=="dev-notes" && !(dr && /^(st|hr)-/.test(dr.id))) v = archBar("IFRS") + v;
   app.innerHTML = v;
   if(document.getElementById("city")) mountCity();
   if(isPlan && window.FLPlan) window.FLPlan.after(r);
@@ -2384,7 +2407,7 @@ app.addEventListener("click", function(e){
   if(t.id==="dv-zoom"){ DV.zoom = DV.zoom>1 ? 1 : 2; render(); return; }
   if(t.id==="dv-zin"){ DV.zoom = ({1:1.5,1.5:2,2:3,3:4})[DV.zoom] || 4; render(); return; }
   if(t.id==="dv-zout"){ DV.zoom = ({4:3,3:2,2:1.5,1.5:1})[DV.zoom] || 1; render(); return; }
-  if(t.id==="ac-out" && sb){ sb.auth.signOut().then(function(){ sbUser = null; cloud.ref = null; cloud.assets = null; cloud.fetchFile = null; cloud.state = "signedout"; S = fresh(); saveLocal(); DV.key = null; DV.cache = {}; DV.doc = null; DV.id = ""; acctMsg = ""; setSync(); go("map"); }); return; }
+  if(t.id==="ac-out" && sb){ sb.auth.signOut().then(function(){ sbUser = null; cloud.ref = null; cloud.assets = null; cloud.fetchFile = null; cloud.state = "signedout"; S = fresh(); saveLocal(); DV.key = null; DV.cache = {}; DV.doc = null; DV.id = ""; acctMsg = ""; setSync(); go("home"); }); return; }
   if(t.dataset.readnow){ rdFor = t.dataset.readnow; go("reading"); return; }
   if(t.dataset.readdoc){ openReadable(t.dataset.readdoc); return; }
   if(t.dataset.openfile){ var oid = t.dataset.openfile, of = S.files[oid]; if(!of) return;
