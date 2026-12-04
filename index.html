@@ -1417,8 +1417,8 @@ function vDm(){
   var r = route();
   if(r==="dm/q1" || r==="dm/q2"){ var q = r==="dm/q1" ? 1 : 2, ss = q===1 ? [1,2,3,4,5] : [6,7,8,9,10];
     var rows = (window.DMF||[]).filter(function(f){ return ss.indexOf(f[0])>=0; });
-    return '<div class="dmq"><div class="dmbar"><a href="#dm">←</a><input id="dmsearch" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Quiz '+q+' · type a keyword (S'+ss[0]+'–'+ss[ss.length-1]+')"><button id="dmclear" type="button">✕</button></div>'+
-      '<p class="note" id="dmcount">'+rows.length+' facts. Type 1–2 words from the question. ✗ marks a common FALSE version.</p><div id="dmrows">'+
+    return '<div class="dmq"><div class="dmbar"><a href="#dm">←</a><input id="dmsearch" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Quiz '+q+' · keyword or paste the question"><button id="dmclear" type="button">✕</button></div>'+
+      '<p class="note" id="dmcount">'+rows.length+' facts. Type keywords or paste the whole question. ✗ marks a common FALSE version.</p><div id="dmrows">'+
       rows.map(function(f){ return '<div class="dmr" data-t="'+esc((f[1]+' '+f[2]).toLowerCase())+'"><span class="dms">S'+f[0]+'</span><span class="dmt">'+esc(f[2]).replace(/✗/g,'<b class="dmx">✗</b>')+'</span></div>'; }).join("")+'</div></div>';
   }
   return '<a class="back" href="#home">← All subjects</a><div class="stack"><h1>Data-Driven Marketing</h1><p class="lead">Exam Tue 15 Dec, 10:00, room B-122 (you finish at 12:00). One double-sided A4 cheat sheet and the ESCP calculator allowed.</p></div>'+
@@ -1429,10 +1429,27 @@ function vDm(){
 function dmSearchInit(){
   var inp = document.getElementById("dmsearch"), box = document.getElementById("dmrows"), cnt = document.getElementById("dmcount"); if(!inp) return;
   var rows = [].slice.call(box.querySelectorAll(".dmr")), orig = rows.map(function(x){ return x.querySelector(".dmt").innerHTML; });
-  function run(){ var ws = inp.value.toLowerCase().split(/[^a-z0-9%€²-]+/).filter(function(w){ return w.length>1; }), n = 0;
-    rows.forEach(function(x, i){ var ok = ws.every(function(w){ return x.dataset.t.indexOf(w)>=0; }); x.style.display = ok ? "" : "none"; if(ok) n++;
-      var h = orig[i]; if(ws.length) ws.forEach(function(w){ h = h.replace(new RegExp("("+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")(?![^<]*>)","gi"), "<mark>$1</mark>"); }); x.querySelector(".dmt").innerHTML = h; });
-    cnt.textContent = ws.length ? n+" match"+(n===1?"":"es") : rows.length+" facts. Type 1–2 words from the question. ✗ marks a common FALSE version."; }
+  var STOP = {};
+  ("a an the and or but if of to in on at by for from with without into onto as is are was were be been being it its this that these those there their they them he she his her we our you your i not no yes true false which what who whom whose when where why how than then so such can could should would may might must will shall do does did done has have had having more most less least very also only just about over under between within each every any all some both either neither other another same own one two three company firm firms business businesses customer customers consumer consumers data analysis marketing use used using uses based statement following correct incorrect always never").split(" ").forEach(function(w){ STOP[w] = 1; });
+  function stem(w){ return w.replace(/(ies)$/,"y").replace(/(ing|ed|es|s)$/,"").replace(/[’']/g,""); }
+  function toks(t){ return (t.toLowerCase().match(/[a-z0-9€%]+(?:[-'][a-z0-9]+)*/g) || []).filter(function(w){ return w.length > 1 && !STOP[w]; }).map(stem); }
+  var docs = rows.map(function(x){ var o = {}; toks(x.dataset.t).forEach(function(w){ o[w] = 1; }); return o; });
+  var df = {}; docs.forEach(function(d){ for(var w in d) df[w] = (df[w]||0) + 1; });
+  var N = docs.length;
+  function run(){
+    var q = inp.value, ws = toks(q).filter(function(w, k, a){ return a.indexOf(w) === k; });
+    rows.forEach(function(x, k){ x.querySelector(".dmt").innerHTML = orig[k]; });
+    if(!ws.length){ rows.forEach(function(x){ x.style.display = ""; box.appendChild(x); }); cnt.textContent = rows.length+" facts. Type keywords or paste the whole question. ✗ marks a common FALSE version."; return; }
+    var scored = rows.map(function(x, k){ var sc = 0, hit = [];
+      ws.forEach(function(w){ var d = docs[k]; var m = d[w] ? w : null;
+        if(!m && w.length >= 5){ for(var t in d){ if(t.indexOf(w) === 0 || w.indexOf(t) === 0 && t.length >= 5){ m = t; break; } } }
+        if(m){ sc += Math.log(1 + N / (df[m] || 1)); hit.push(w); } });
+      return {x:x, k:k, sc:sc, hit:hit}; }).filter(function(o){ return o.sc > 0; }).sort(function(a, b){ return b.sc - a.sc; });
+    var top = scored.length ? scored[0].sc : 0, keep = ws.length <= 2 ? scored : scored.filter(function(o, n){ return n < 8 && o.sc >= top * 0.45; });
+    rows.forEach(function(x){ x.style.display = "none"; });
+    keep.forEach(function(o){ o.x.style.display = ""; box.appendChild(o.x);
+      var h = orig[o.k]; o.hit.forEach(function(w){ h = h.replace(new RegExp("\\b("+w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")+"[a-z]*)(?![^<]*>)", "gi"), "<mark>$1</mark>"); }); o.x.querySelector(".dmt").innerHTML = h; });
+    cnt.textContent = keep.length ? (ws.length > 2 ? "Best "+keep.length+" match"+(keep.length===1?"":"es")+", most relevant first" : keep.length+" match"+(keep.length===1?"":"es")) : "No match. Try one distinctive word."; }
   inp.addEventListener("input", run);
   document.getElementById("dmclear").addEventListener("click", function(){ inp.value = ""; run(); inp.focus(); });
 }
