@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<style>body.home footer{display:none}.subj{display:flex;flex-direction:column;gap:14px;margin-top:10px}.subj a{display:block;padding:26px 22px;border-radius:20px;background:#fff;border:1px solid var(--line);font-size:24px;font-weight:800;color:inherit;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.06)}.arch{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#fff4d6;border:1px solid #f2c14e;color:#4a3500;border-radius:14px;padding:10px 14px;font-size:14px}.arch a{font-weight:800;color:#4a3500;white-space:nowrap}html,body,button,a{touch-action:manipulation}
+<style>body.home footer{display:none}.sched{background:#1f3d32;color:#fff;border-radius:20px;padding:16px}.sched h2{margin:0 0 10px;font-size:17px}.sr{display:flex;gap:12px;padding:12px 0;border-top:1px solid rgba(255,255,255,.15);color:#fff;text-decoration:none}.sd{flex:0 0 64px;font-weight:800;font-size:14px;line-height:1.2}.sm{display:flex;flex-direction:column;gap:3px;font-size:14px}.sm b{font-size:16px}.sm span{opacity:.85}.sm .st{opacity:1}.sm s{opacity:.5;margin-left:4px}.sched .note{color:#cfe3da;margin:8px 0 0}.subj{display:flex;flex-direction:column;gap:14px;margin-top:10px}.subj a{display:block;padding:26px 22px;border-radius:20px;background:#fff;border:1px solid var(--line);font-size:24px;font-weight:800;color:inherit;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.06)}.arch{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#fff4d6;border:1px solid #f2c14e;color:#4a3500;border-radius:14px;padding:10px 14px;font-size:14px}.arch a{font-weight:800;color:#4a3500;white-space:nowrap}html,body,button,a{touch-action:manipulation}
 /* Layout idea: one narrow column, phone first. The course map is home; every topic is a ladder; a running-track lane marks the finish line. */
 :root{
   --bg:#F3F5F1; --surface:#FFFFFF; --ink:#16211C; --muted:#5C6B63; --line:#D9DFD8;
@@ -1401,8 +1401,17 @@ var ARCH = [
 function dLeft(d){ var a = new Date(today()+"T00:00:00"), b = new Date(d+"T00:00:00"); return Math.round((b-a)/864e5); }
 function fmtD(d){ return new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short", day:"numeric", month:"short"}); }
 function vHome(){
+  var X = [
+    ["Mon 14 Dec","Strategy","PF00 · Knyphausen-Aufseß","10:00 – 12:00","12:40","Closed book","#st"],
+    ["Tue 15 Dec","Data-Driven Marketing","MM03 · Wilken","10:00 – 11:30","12:00","One double-sided A4 cheat sheet + ESCP calculator","#dm"],
+    ["Wed 16 Dec","Corporate Finance","FF01 · Pape","10:00 – 12:00","12:40","Closed book, ESCP calculator; formula sheet is in the exam paper",null],
+    ["Thu 17 Dec","Management Control","AF01 · Vargha","10:00 – 11:30","12:00","Closed book, ESCP calculator",null]];
+  var h = '<section class="sched"><h2>Exam week · all in room B-122</h2>'+X.map(function(x){
+    var inner = '<div class="sd">'+x[0]+'</div><div class="sm"><b>'+x[1]+'</b><span>'+x[2]+'</span><span class="st">Starts '+x[3].split(" ")[0]+' · you finish at <b>'+x[4]+'</b> <s>'+x[3].split("– ")[1]+'</s></span><span>'+x[5]+'</span></div>';
+    return x[6] ? '<a class="sr" href="'+x[6]+'">'+inner+'</a>' : '<div class="sr">'+inner+'</div>'; }).join("")+
+    '<p class="note">Your finish time includes your extra third of time (2 h + 40 min, 90 min + 30 min). Check it against your accommodation letter.</p></section>';
   var L = [["IFRS","#map"],["HRM","#hr"],["Strategy","#st"],["Data-Driven Marketing","#dm"]];
-  return '<div class="subj">'+L.map(function(x){ return '<a href="'+x[1]+'">'+x[0]+'</a>'; }).join("")+'</div>';
+  return h+'<div class="subj">'+L.map(function(x){ return '<a href="'+x[1]+'">'+x[0]+'</a>'; }).join("")+'</div>';
 }
 function vDm(){ return '<a class="back" href="#home">← All subjects</a><div class="stack"><h1>Data-Driven Marketing</h1><p class="lead">The study line for this subject is being built.</p></div>'; }
 function archBar(name){ return '<div class="arch"><span>📦 <b>Archive</b> · the '+name+' exam is over. Everything is kept as it was.</span><a href="#home">◂ All subjects</a></div>'; }
