@@ -72,10 +72,63 @@ function wc(t){ return (String(t).trim().match(/\S+/g)||[]).length; }
 function rubHtml(t){ var n = wc(t), ok = RUB.filter(function(r){ return typeof r[1]==="function" ? r[1](t) : r[1].test(t); }).length;
   return '<div class="fwrub"><div class="fwbar"><b>'+n+'</b> words · target 270–320'+(n>350?' · <span style="color:#b3261e">over one page: cut</span>':n>=270?' · ✓ length':'')+' · <b>'+ok+'/'+RUB.length+'</b> checks</div>'+RUB.map(function(r){ var hit = typeof r[1]==="function" ? r[1](t) : r[1].test(t); return '<div class="fwck'+(hit?' on':'')+'">'+(hit?'✓':'○')+' '+r[0]+'</div>'; }).join("")+'<p class="note">These checks only spot the pieces. Whether each fact is right and in the right force: compare with the model answer.</p></div>'; }
 
+
+/* ---------- Deep dive A: Porter and the 1979 article (theory-only questions) ---------- */
+function img(src, cap){ return '<figure class="fwfig"><img src="img/porter/'+src+'" alt="'+esc(cap)+'" loading="lazy"><figcaption>'+cap+'</figcaption></figure>'; }
+function scp(){ return '<svg viewBox="0 0 360 120" class="fwsvg" role="img" aria-label="structure, conduct, performance"><defs><marker id="sa" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1f3d32"/></marker></defs>'+
+  [["Structure","few or many firms,","entry barriers",6,"#4a6fa5"],["Conduct","prices, ads,","capacity",126,"#b7791f"],["Performance","industry","profits",246,"#2f7d5b"]].map(function(b){ return '<rect x="'+b[3]+'" y="20" width="108" height="70" rx="12" fill="'+b[4]+'"/><text x="'+(b[3]+54)+'" y="46" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">'+b[0]+'</text><text x="'+(b[3]+54)+'" y="64" text-anchor="middle" font-size="11" fill="#fff">'+b[1]+'</text><text x="'+(b[3]+54)+'" y="78" text-anchor="middle" font-size="11" fill="#fff">'+b[2]+'</text>'; }).join("")+
+  '<line x1="114" y1="55" x2="124" y2="55" stroke="#1f3d32" stroke-width="3" marker-end="url(#sa)"/><line x1="234" y1="55" x2="244" y2="55" stroke="#1f3d32" stroke-width="3" marker-end="url(#sa)"/><text x="180" y="112" text-anchor="middle" font-size="11" fill="#555">Economists: high profits = warning sign. Porter: find the structure where profits are possible.</text></svg>'; }
+function drivers(){ var D = [
+  ["Threat of entry", "Six barriers: economies of scale · product differentiation (brand loyalty) · capital requirements · cost advantages independent of size (patents, experience, best locations) · access to distribution channels · government policy (licences, regulation). Plus: expected retaliation from incumbents."],
+  ["Supplier power", "Strong if: dominated by a few firms, more concentrated than the industry · product unique or switching costs high · no substitute inputs · credible threat to integrate forward · the industry is not an important customer for them."],
+  ["Buyer power", "Strong if: concentrated or buying large volumes · product standard · it's a big share of the buyer's costs · buyer earns low profits · product unimportant to the buyer's own quality · doesn't save the buyer money · credible threat to integrate backward."],
+  ["Substitutes", "They put a ceiling on prices. Watch substitutes whose price-performance keeps improving, or that come from high-profit industries."],
+  ["Rivalry", "Intense if: many or equal-sized rivals · slow growth · no differentiation or switching costs · high fixed costs or perishable product · capacity added in big steps · high exit barriers · rivals with different strategies."]];
+  return '<div class="fwdrv">'+D.map(function(d){ return '<details><summary><b>'+d[0]+'</b></summary><p>'+d[1]+'</p></details>'; }).join("")+'</div>'; }
+var CHA = [
+ {h:"1979: a new way to see competition", v:function(){ return img("hbr1979.jpg","Harvard Business Review, March–April 1979: Porter's first article for the magazine. It won HBR's McKinsey Award for the year's best article."); },
+  t:"The article opens: <i>\"The essence of strategy formulation is coping with competition.\"</i> Its key claim: competition isn't only your rivals. <b>Customers, suppliers, potential entrants and substitute products</b> are all fighting for the same profit."},
+ {h:"The author: an engineer turned economist", v:function(){ return img("portrait1996.jpg","Porter in 1996 (HBS Bulletin)."); },
+  t:"Porter trained as an aerospace engineer (Princeton, 1969), then took a Harvard MBA (1971) and a PhD in business economics in Harvard's economics department (1973). In 1979 he was an associate professor who had created the course \"Industry and Competitive Analysis\" (author note, HBR 1979). That mix explains the framework: an engineer's system diagram filled with economists' logic."},
+ {h:"Where the idea came from", v:scp,
+  t:"Industrial organisation economics said an industry's <b>structure</b> (how many firms, how hard to enter) shapes firms' <b>conduct</b> (prices, advertising), which decides <b>performance</b> (profits). Economists used it to spot industries earning 'too much' and call in the competition authorities. Porter turned it around: if structure decides profits, a manager should study it and position the firm where profit is possible.",
+  q:{q:"In this structure → conduct → performance logic, what mainly explains why one industry earns more than another?", o:["Better managers in that industry","Its structure: few rivals, high entry barriers and the like","Faster market growth"], a:1, w:"Structure first. That's why your exam answer rates the forces (structure), not the quality of a firm's managers. Growth is not one of the forces either (Porter 2008: 'factors, not forces')."}},
+ {h:"The original diagram", v:function(){ return img("exhibit1979.jpg","The exhibit from the 1979 article. Rivalry was then called 'jockeying for position among current competitors'."); },
+  t:"Porter: <i>\"The collective strength of these forces determines the ultimate profit potential of an industry.\"</i> Intense forces: tires, metal cans, steel, where no company earns spectacular returns. Mild forces: oil field services, soft drinks, toiletries, with room for high returns. The worst case is the economists' <b>perfectly competitive</b> industry: easy entry and unbridled rivalry.",
+  q:{q:"Which industry structure has the worst long-run profit prospects, according to Porter?", o:["A fast-growing new industry","A perfectly competitive industry: easy entry, unbridled rivalry","An industry with two dominant firms"], a:1, w:"The weaker the forces collectively, the greater the profit potential. Perfect competition = all forces at maximum."}},
+ {h:"The strongest force sets the ceiling", v:function(){ return diag({riv:"tires: tough rivals",buy:"tankers: oil majors",sub:"vacuum tubes: transistors",entry:"",sup:""}); },
+  t:"Porter: <i>\"The strongest competitive force or forces determine the profitability of an industry.\"</i> A firm safe from entrants still earns little if a better or cheaper substitute appears, as makers of vacuum tubes and coffee percolators learned. In oil tankers the key force is the buyers (the oil majors); in steel it's foreign rivals and substitute materials.",
+  q:{q:"What does this mean for your exam verdict?", o:["Average the five ratings","Name the one or two strongest forces and derive success factors from them","List all forces again in the conclusion"], a:1, w:"That's exactly the last sentence of your frame: 'The strongest forces are X and Y, so a firm needs…'."}},
+ {h:"What makes each force strong (from the 1979 article)", v:drivers,
+  t:"These are the drivers to look for while reading a case: your \"what to underline\" list, straight from the source. Tap each force.",
+  q:{q:"Airlines: seats perish at take-off, planes are expensive fixed costs, and failing carriers keep flying with state support. Which force do these three facts make strong?", o:["Buyer power","Rivalry among existing competitors","Threat of entry"], a:1, w:"Perishable product, high fixed costs and high exit barriers are all rivalry drivers: they tempt everyone to cut prices."}},
+ {h:"Then what? Three ways to use the analysis", v:function(){ return '<div class="dpeq"><span class="k">1 · Position</span> where the forces are weakest<br><span class="k">2 · Influence</span> the balance (raise barriers, differentiate)<br><span class="k">3 · Exploit change</span> before rivals see it</div>'; },
+  t:"Porter's own example is <b>Dr Pepper</b> (6% share). It avoided the cola segment, sold one unusual flavour, advertised heavily and, instead of building its own bottling network (a huge entry barrier), <i>piggybacked</i> on Coke and Pepsi bottlers who wanted a full product line. Concentrate production has no scale economies, so being small didn't hurt.",
+  q:{q:"Dr Pepper using Coke's and Pepsi's bottlers instead of building its own network is an example of…", o:["Positioning where the forces are weakest: avoiding the entry barrier of distribution","Raising buyer power","Price war"], a:0, w:"It found a position the forces couldn't hit. In the exam, your key success factors play the same role: they say how a firm copes with the strongest forces."}},
+ {h:"Define the industry first", v:function(){ return '<div class="dpeq">Too narrow: <b>meditation apps on iOS</b><br>Just right: <b>subscription meditation apps</b><br>Too broad: <b>wellness</b></div>'; },
+  t:"Porter warned that managers stare at their direct rivals and forget they also compete with customers, suppliers, entrants and substitutes. He cited Theodore Levitt's 1960 HBR article \"Marketing Myopia\" (railroads that saw themselves in the railroad business, not transportation). The industry you define decides what counts as a rival and what counts as a substitute.",
+  q:{q:"You define the industry as 'subscription meditation apps'. YouTube's free meditations are then…", o:["Rivals","Substitutes","Suppliers"], a:1, w:"Same job, different product → substitute. That's why your frame's first sentence fixes the industry."}},
+ {h:"Why the article made him famous", v:function(){ return img("gazette2000.jpg","Harvard Gazette, 7 December 2000: Porter named University Professor, Harvard's highest faculty rank."); },
+  t:"The article grew into the book <i>Competitive Strategy</i> (1980). In 1983 Porter co-founded the consulting firm Monitor, which went bankrupt in 2012 and was bought by Deloitte; critics later used that against him (Deep dive B). His collected articles appeared as <i>On Competition</i> (1998)."}
+];
+function chapA(){
+  var h = '<a class="back" href="#st/fw/five">← Five Forces</a><div class="stack"><div class="eyebrow">Five Forces · Deep dive A</div><h1>Porter and the 1979 article</h1><p class="lead">What the original article actually says, so you can use it in the exam. Questions test the theory, not names.</p></div>';
+  var n = 0;
+  CHA.forEach(function(c,k){ var a = S.q["a"+k];
+    if(k>0 && CHA[k-1].q && S.q["a"+(k-1)]===undefined) return;
+    if(k>n+0 && CHA.slice(0,k).some(function(x,j){ return x.q && S.q["a"+j]===undefined; })) return;
+    h += '<section class="card"><h2>'+c.h+'</h2>'+c.v()+'<p>'+c.t+'</p>';
+    if(c.q) h += '<div class="eyebrow" style="margin-top:10px">Check</div><p><b>'+esc(c.q.q)+'</b></p><div class="opts">'+c.q.o.map(function(o,j){ return '<button type="button" class="opt'+(a!==undefined&&j===c.q.a?' right':'')+'" data-fwq="a'+k+'|'+j+'" aria-pressed="'+(a===j)+'"'+(a!==undefined?' disabled':'')+'>'+esc(o)+'</button>'; }).join("")+'</div>'+(a!==undefined?'<p class="pl-calm"><b>'+(a===c.q.a?'Right. ':'Not quite. ')+'</b>'+esc(c.q.w)+'</p>':'');
+    h += '</section>'; });
+  var all = CHA.every(function(c,k){ return !c.q || S.q["a"+k]!==undefined; });
+  if(all) h += '<section class="card dpsol"><div class="eyebrow">Chapter done</div><p>Take-away for the exam: rate each force by its <b>drivers</b>, name the <b>strongest</b> forces, and end with how a firm <b>positions</b> itself against them.</p><div class="two"><a class="btn ghost" href="#st/fw/five">Back to Five Forces</a><a class="btn" href="#st/fw/five/frame">Practise the answer frame</a></div></section><p class="note">Sources: Porter ME. How competitive forces shape strategy. Harv Bus Rev. 1979;57(2):137–45 · Harvard Gazette, 7 Dec 2000 · StrategyU, citing Kiechel W. The Lords of Strategy. 2010 (Monitor).</p>';
+  return h;
+}
+
 /* ---------- views ---------- */
 function hub(){
   var ch = [["Answer frame","Learn the pre-written answer, fill it with help, then write it from memory with live checks.","#st/fw/five/frame","ready"],
-            ["Deep dive A · Porter and the birth of the theory","Who Porter is, how the 1979 article came about, and why it changed strategy.","","soon"],
+            ["Deep dive A · Porter and the 1979 article","Where the idea came from, what the original article says about each force, and how to use it.","#st/fw/five/a","ready"],
             ["Deep dive B · Evolution, disputes, what's outdated","The 2008 update, Rumelt vs McGahan & Porter, the resource-based view, the 'sixth force', platforms.","","soon"],
             ["Deep dive C · Real analyses","Porter's own industry comparisons and published case analyses, written in the 5-point frame.","","soon"],
             ["Practice with real course companies","Lufthansa, Netflix, Uber, Nespresso and more: sourced case cards, the frame, ≤320 words, marked out of 5.","","soon"]];
@@ -109,7 +162,7 @@ function frame(){
   h += shown ? '<section class="card dpsol"><div class="eyebrow">Model answer ('+wc(C.model)+' words) · compare force by force</div>'+C.model.split("\n").map(function(p){ return '<p>'+esc(p)+'</p>'; }).join("")+'</section>' : '<button class="btn" data-fwshow="'+c+'">I\'m done: show the model answer</button>';
   return h;
 }
-function view(r){ if(r==="st/fw/five/frame") return frame(); return hub(); }
+function view(r){ if(r==="st/fw/five/frame") return frame(); if(r==="st/fw/five/a") return chapA(); return hub(); }
 var bound = false;
 function after(){
   if(bound) return; bound = true;
