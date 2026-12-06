@@ -283,7 +283,7 @@ function thHtml(k){ var t = D.th[k]; if(!t) return "";
   var st = String(t.story||""), lab = /^Story:/.test(st) ? "📖 The story" : "🧠 Memory trick"; st = st.replace(/^(Story|Trick):\s*/,""); st = st.charAt(0).toUpperCase()+st.slice(1);
   return '<div class="th"><b>'+esc(t.n)+'</b> <span class="lead">('+esc(t.who)+')</span>'+
     (st ? '<div class="hook"><b>'+lab+'</b><div>'+esc(st)+'</div></div>' : '')+
-    '<div><b>What it says: </b>'+esc(t.what)+'</div>'+
+    '<div><b>What it says: </b>'+esc(t.what)+'</div>'+({five:'<a class="btn small" href="#st/fw/five">Practise Five Forces</a>',vrio:'<a class="btn small" href="#st/fw/vrio">Practise VRIO</a>'}[k]||'')+
     (t.ex ? '<div class="exs"><b>✍️ Exam sentence</b><div>'+esc(t.ex)+'</div></div>' : '<div><span class="use">In a case answer: </span>'+esc(t.use)+'</div>')+'</div>'; }
 function vOverview(){
   return '<div class="hr stack"><a href="#st" class="lead">‹ '+esc(D.meta.back||"Exam home")+'</a><h1>Sessions & theories</h1>'+
@@ -319,7 +319,7 @@ var STARTERS = [["Theory 1","According to [theory, author], … In this case, [f
 function DD(id){ var h = H(); if(!h.d) h.d = {}; if(!h.d[id]) h.d[id] = {a:"", rv:0, ok:{}}; return h.d[id]; }
 function vDrills(){
   var FW = [["Porter's Five Forces","Q1 · 5 pts","#st/fw/five/p","5 course cases ready: Lufthansa, Coca-Cola, Uber, Volkswagen, Netflix"],
-    ["VRIO","Q2 · 4 pts","","Next: 3–5 course cases, its own answer frame"],
+    ["VRIO","Q2 · 4 pts","#st/fw/vrio","4 course cases ready: Lufthansa, Insight Timer (real Q2), Netflix, Nokia"],
     ["PESTEL","Q3 · 3 pts","","Coming: E.ON is the course's own example"],
     ["Vertical integration","Q4 · 3 pts","","Coming: VW PowerCo is the course's own example"],
     ["Internationalisation","Q5 · 2 pts","","Coming"],
