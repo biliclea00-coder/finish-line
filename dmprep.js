@@ -3,9 +3,12 @@
    Part C mini case conjoint + regression (~8 pts). Rule: a type is exam-ready after two unaided correct answers on different days. */
 (function(){
 var KEY = "dmprep1";
-var S = (function(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ return {}; } })();
-S.log = S.log || {}; S.seen = S.seen || {}; S.cur = S.cur || {}; S.tf = S.tf || {};
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+var S, ver = -1;
+function load(){ var m = window.FLmod && window.FLmod.get(KEY), loc = null; try{ loc = JSON.parse(localStorage.getItem(KEY)); }catch(e){}
+  S = m ? JSON.parse(JSON.stringify(m)) : (loc || {}); S.log = S.log || {}; S.seen = S.seen || {}; S.cur = S.cur || {}; S.tf = S.tf || {}; if(!m && loc && window.FLmod) window.FLmod.set(KEY, S); }
+function sync(){ var v = window.FLmod ? window.FLmod.ver : 0; if(v !== ver){ ver = v; load(); } }
+load();
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} if(window.FLmod) window.FLmod.set(KEY, JSON.parse(JSON.stringify(S))); }
 function today(){ var d = new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
 function esc(t){ return String(t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
 
@@ -427,6 +430,6 @@ function after(r){
     save(); rerender(); });
   app.addEventListener("input", function(e){ var i = e.target.dataset && e.target.dataset.dpi; if(!i) return; var q = i.split("|"); cur(q[0]).ans[q[1]] = e.target.value; save(); });
 }
-window.DMP = {view:view, after:after, T:T, TF:TF, status:status};
+window.DMP = {view:function(r){ sync(); return view(r); }, after:function(r){ sync(); return after(r); }, T:T, TF:TF, status:function(){ sync(); return status.apply(null, arguments); }};
 if(typeof render==='function' && /^#dm\//.test(location.hash||'')) setTimeout(render, 0);
 })();

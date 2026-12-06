@@ -346,6 +346,7 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
   .cs .prob,.cs tr.prob td{background:#efefe9;font-size:6.7pt;line-height:1.18}
   .cs .duo table.bs{font-size:6.8pt;margin:.6mm 0}
 }
+.fwsvg text:not([fill]),.dpsvg text:not([fill]){fill:var(--ink)}.fwsvg text[fill="#555"],.dpsvg text[fill="#555"]{fill:var(--muted)}.dpeq,.dpsol,.fwfig img{background:var(--idle-bg)!important;color:var(--ink)}.fwstep{background:var(--surface);color:var(--ink);border-color:var(--deep)}.fwstep.on{background:var(--deep);color:var(--on-deep)}.dmr:first-child{background:var(--warn-bg)}.dpcheat .cs{background:var(--surface)}
 </style>
 </head>
 <body>
@@ -774,6 +775,8 @@ var S = fresh();
 try{ var raw = localStorage.getItem(KEY); if(raw){ var o = JSON.parse(raw); for(var k in o){ S[k] = o[k]; } } }catch(e){}
 function saveLocal(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 function save(){ saveLocal(); scheduleCloud(); }
+/* module progress (Five Forces pages, DDM prep) rides along in S.mods, so it syncs with the account */
+window.FLmod = {ver:0, get:function(k){ return S.mods && S.mods[k] || null; }, set:function(k,v){ if(!S.mods) S.mods = {}; S.mods[k] = v; save(); }};
 
 /* ---------- saving to the viewer's account (Claude artifact host), with the browser as fallback ---------- */
 var cloud = {ref:null, assets:null, state:"local", saving:false, dirty:false, timer:null, tried:0};
@@ -791,7 +794,7 @@ function pushCloud(){
     cloud.state = "error"; if(e && e.code === "invalid_argument"){ cloud.ref = null; }
   }).then(function(){ cloud.saving = false; setSync(); if(cloud.dirty && cloud.ref) pushCloud(); });
 }
-function hasProgress(){ return !!(S.examDate || Object.keys(S.rating).length || Object.keys(S.tries).length || S.check || S.ctxDone || S.speed || Object.keys(S.read).length); }
+function hasProgress(){ return !!((S.mods && Object.keys(S.mods).length) || S.examDate || Object.keys(S.rating).length || Object.keys(S.tries).length || S.check || S.ctxDone || S.speed || Object.keys(S.read).length); }
 function loadRemote(ref){
   var to = new Promise(function(_, rej){ setTimeout(function(){ rej({code:"timeout"}); }, 10000); });
   return Promise.race([ref.get(), to]).then(function(snap){
@@ -800,7 +803,7 @@ function loadRemote(ref){
     if(d && d.state && Object.keys(d.state).length){
       var t = S.timer, f = fresh(), remote = JSON.parse(JSON.stringify(d.state)), k;
       for(k in remote){ f[k] = remote[k]; }
-      S = f; S.timer = t; saveLocal(); cloud.state = "on";
+      S = f; S.timer = t; saveLocal(); cloud.state = "on"; window.FLmod.ver++;
     } else { cloud.state = "on"; if(hasProgress()) pushCloud(); }
     setSync(); render();
   });
