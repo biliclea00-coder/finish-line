@@ -318,13 +318,19 @@ function vCC(id){
 var STARTERS = [["Theory 1","According to [theory, author], … In this case, [fact from the case] shows … This leads to …"],["Theory 2","A second lens is [theory, author]: … Here, [another fact] means …"],["Class case","This is similar to [class case], where … "],["Recommendation","Therefore X should (1) …, (2) …, (3) … This would …, although [trade-off]."]];
 function DD(id){ var h = H(); if(!h.d) h.d = {}; if(!h.d[id]) h.d[id] = {a:"", rv:0, ok:{}}; return h.d[id]; }
 function vDrills(){
-  var h = H();
+  var FW = [["Porter's Five Forces","Q1 · 5 pts","#st/fw/five/p","5 course cases ready: Lufthansa, Coca-Cola, Uber, Volkswagen, Netflix"],
+    ["VRIO","Q2 · 4 pts","","Next: 3–5 course cases, its own answer frame"],
+    ["PESTEL","Q3 · 3 pts","","Coming: E.ON is the course's own example"],
+    ["Vertical integration","Q4 · 3 pts","","Coming: VW PowerCo is the course's own example"],
+    ["Internationalisation","Q5 · 2 pts","","Coming"],
+    ["Generic strategies and trade-offs","Q6 · 3 pts","","Coming: Ryanair is the course's own example"]];
   return '<div class="hr stack"><a href="#st" class="lead">‹ '+esc(D.meta.back||"Exam home")+'</a><h1>Case drills</h1>'+
-    '<div class="card"><b>The formula for every case answer</b><div>1. Name a theory and apply it to facts from the case.<br>2. Name a second theory and apply it too.<br>3. Cite a class case.<br>4. End with a recommendation.</div><div class="lead">Each drill is a short case. Write your answer, then reveal the model answer one part at a time and compare.</div></div>'+
-    D.dr.map(function(x){ var st = h.d && h.d[x.id], done = st && st.rv>=4;
-      return '<a class="tile" href="#st/drill/'+x.id+'"><div class="row"><b>'+esc(x.title)+'</b><span class="pill '+(done?'solid':'todo')+'">'+(done?'done':esc(tname(x.t)).split(" ")[0])+'</span></div><small>'+esc(x.q)+'</small></a>'; }).join("")+'</div>';
+    '<div class="card"><b>Practice by framework, in exam order</b><div>Each framework gets its own answer frame and 3–5 cases from your course, then real companies. Point values are from the December 2023 exam.</div></div>'+
+    FW.map(function(f){ return f[2] ? '<a class="tile" href="'+f[2]+'"><div class="row"><b>'+esc(f[0])+'</b><span class="pill prog">'+esc(f[1])+'</span></div><small>'+esc(f[3])+'</small></a>'
+      : '<div class="tile" style="opacity:.55"><div class="row"><b>'+esc(f[0])+'</b><span class="pill todo">'+esc(f[1])+'</span></div><small>'+esc(f[3])+'</small></div>'; }).join("")+'</div>';
 }
 function vDrill(id){
+  return vDrills();
   var i = -1; D.dr.forEach(function(x, k){ if(x.id===id) i = k; }); if(i<0) return vDrills();
   var x = D.dr[i], st = DD(id), nx = D.dr[i+1];
   var parts = x.parts.map(function(p, k){
@@ -348,13 +354,13 @@ function vDrill(id){
 var SKEL = (D.meta && D.meta.skel) || "Theory 1 (name + author):\nApplied to the case:\n\nTheory 2 (name + author):\nApplied to the case:\n\nClass case:\n\nRecommendation (+ trade-off):\n";
 function Dd(id){ var h = H(); if(!h.d) h.d = {}; if(!h.d[id]) h.d[id] = {a:"", shown:false, mk:{}}; return h.d[id]; }
 var DCK = (D.meta && D.meta.dck) || ["Named at least 2 theories with authors","Applied each theory to specific facts from this case (numbers, quotes, events)","Cited a class case and said why it's similar","Ended with a concrete recommendation (and a trade-off)"];
-function vDrills(){
+function vDrillsOld(){
   return '<div class="hr stack"><a href="#st" class="lead">‹ '+esc(D.meta.back||"Exam home")+'</a><h1>Case drills</h1>'+
     '<div class="card"><b>The answer pattern, every time</b><div>1. Name a theory (and author). 2. Apply it to facts from the case. 3. Repeat with a second theory. 4. Cite a class case. 5. Recommendation with a trade-off.</div><div class="lead">New cases you haven\'t seen in class. The answer key uses only theories from your course.</div></div>'+
     D.dr.map(function(d){ var x = Dd(d.id), st = x.shown ? '<span class="pill solid">done</span>' : (x.a ? '<span class="pill prog">started</span>' : '<span class="pill todo">'+d.pts+' pts</span>');
       return '<a class="tile" href="#st/drill/'+d.id+'"><div class="row"><b>'+esc(d.title)+'</b>'+st+'</div><small>'+esc(d.tag)+'</small></a>'; }).join("")+'</div>';
 }
-function vDrill(id){
+function vDrillOld(id){
   var i = -1; D.dr.forEach(function(d, k){ if(d.id===id) i = k; }); if(i<0) return vDrills();
   var d = D.dr[i], x = Dd(id), nx = D.dr[i+1], mins = d.pts===4 ? 25 : 35, n = 0; DCK.forEach(function(_, j){ if(x.mk[j]) n++; });
   var s = '<div class="hr stack"><a href="#st/drill" class="lead">‹ All case drills</a><h1>'+esc(d.title)+'</h1><div class="lead">'+esc(d.tag)+'</div>'+
