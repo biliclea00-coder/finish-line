@@ -322,7 +322,7 @@ function vDrills(){
     ["VRIO","Q2 · 4 pts","#st/fw/vrio","4 course cases ready: Lufthansa, Insight Timer (real Q2), Netflix, Nokia"],
     ["PESTEL","Q3 · 3 pts","#st/fw/pestel","3 course cases ready: E.ON, Insight Timer (real Q3), Lufthansa"],
     ["Vertical integration","Q4 · 3 pts","#st/fw/vi","3 course cases ready: VW PowerCo, Insight Timer (real Q4), Apple"],
-    ["Internationalisation","Q5 · 2 pts","#st/fw/in","3 course cases ready: Insight Timer (real Q5), Uber in China, Temu"],
+    ["Internationalisation","Q5 · 2 pts","#st/fw/in","4 course cases ready: Insight Timer (real Q5), Uber in China, Temu, Delivery Hero"],
     ["Generic strategies and trade-offs","Q6 · 3 pts","","Coming: Ryanair is the course's own example"]];
   return '<div class="hr stack"><a href="#st" class="lead">‹ '+esc(D.meta.back||"Exam home")+'</a><h1>Case drills</h1>'+
     '<div class="card"><b>Practice by framework, in exam order</b><div>Each framework gets its own answer frame and 3–5 cases from your course, then real companies. Point values are from the December 2023 exam.</div></div>'+
