@@ -1395,7 +1395,7 @@ function mountCity(){
 var EXAMS = [
   {id:"st", t:"Strategy", code:"PF00", d:"2026-12-14", note:"2 h + 40 min", href:"#st", ready:true},
   {id:"dm", t:"Data-Driven Marketing", code:"MM03", d:"2026-12-15", note:"being built next", href:null},
-  {id:"cf", t:"Corporate Finance", code:"FF01", d:"2026-12-16", note:"not built yet", href:null},
+  {id:"cf", t:"Corporate Finance", code:"FF01", d:"2026-12-16", note:"2 h + 40 min · calculations", href:"#cf/prep", ready:true},
   {id:"mc", t:"Management Control", code:"AF01", d:"2026-12-17", note:"closed book · not built yet", href:null}
 ];
 var ARCH = [
@@ -1408,7 +1408,7 @@ function vHome(){
   var X = [
     ["Mon 14 Dec","Strategy","PF00 · Knyphausen-Aufseß","10:00 – 12:00","12:40","Closed book","#st"],
     ["Tue 15 Dec","Data-Driven Marketing","MM03 · Wilken","10:00 – 11:30","12:00","One double-sided A4 cheat sheet + ESCP calculator","#dm"],
-    ["Wed 16 Dec","Corporate Finance","FF01 · Pape","10:00 – 12:00","12:40","Closed book, ESCP calculator; formula sheet is in the exam paper",null],
+    ["Wed 16 Dec","Corporate Finance","FF01 · Pape","10:00 – 12:00","12:40","Closed book, ESCP calculator; formula sheet is in the exam paper","#cf/prep"],
     ["Thu 17 Dec","Management Control","AF01 · Vargha","10:00 – 11:30","12:00","Closed book, ESCP calculator",null]];
   var h = '<section class="sched"><h2>Exam week · all in room B-122</h2>'+X.map(function(x){
     var inner = '<div class="sd">'+x[0]+'</div><div class="sm"><b>'+x[1]+'</b><span>'+x[2]+'</span><span class="st">Starts '+x[3].split(" ")[0]+' · you finish at <b>'+x[4]+'</b> <s>'+x[3].split("– ")[1]+'</s></span><span>'+x[5]+'</span></div>';
@@ -2370,22 +2370,24 @@ function render(){
   if(tick){ clearInterval(tick); tick = null; }
   killCity();
   var r = route(), m = r.match(/^topic-(\d)$/), msol = r.match(/^solution\/([0-9a-z]+)$/), mcard = r.match(/^cards\/([a-z0-9,-]+)$/);
-  var cxm = r.match(/^(hr|st)(\/|$)/) || r.match(/^doc\/(hr|st)-/), cx = cxm ? cxm[1] : null, tabs = cx ? CTABS[cx] : r==="home" ? [] : /^dm(\/|$)/.test(r) ? [["home","◂ All subjects"],["dm/prep","Exam prep"],["dm/tf","True/false"],["dm/cheat","Cheat sheet"],["dm","Overview"]] : [["home","◂ All subjects"]].concat(TABS);
-  nav.innerHTML = tabs.map(function(x){ var cur = (cx ? ctabCur(x, r, cx) : x[0]===r) || (x[0]==="plan" && /^plan\//.test(r)) || (x[0]==="dm/prep" && /^dm\/x\//.test(r)) || (x[0]==="map" && (m || /^doc\//.test(r) || /^solution\//.test(r) || r==="practice" || r==="level-check" || r==="context-check")); return '<a href="#'+x[0]+'"'+(cur?' aria-current="page"':'')+'>'+x[1]+'</a>'; }).join("");
+  var cxm = r.match(/^(hr|st)(\/|$)/) || r.match(/^doc\/(hr|st)-/), cx = cxm ? cxm[1] : null, tabs = cx ? CTABS[cx] : r==="home" ? [] : /^cf(\/|$)/.test(r) ? [["cf/prep","Calculations"],["cf/tf","Concepts"],["home","◂ All subjects"]] : /^dm(\/|$)/.test(r) ? [["home","◂ All subjects"],["dm/prep","Exam prep"],["dm/tf","True/false"],["dm/cheat","Cheat sheet"],["dm","Overview"]] : [["home","◂ All subjects"]].concat(TABS);
+  nav.innerHTML = tabs.map(function(x){ var cur = (cx ? ctabCur(x, r, cx) : x[0]===r) || (x[0]==="plan" && /^plan\//.test(r)) || (x[0]==="dm/prep" && /^dm\/x\//.test(r)) || (x[0]==="cf/prep" && /^cf\/x\//.test(r)) || (x[0]==="map" && (m || /^doc\//.test(r) || /^solution\//.test(r) || r==="practice" || r==="level-check" || r==="context-check")); return '<a href="#'+x[0]+'"'+(cur?' aria-current="page"':'')+'>'+x[1]+'</a>'; }).join("");
   var dr = docRoute(r);
   if(!dr && DV.err){ DV.err = ""; DV.id = ""; }
   if(dr){ openDoc(dr); if(DV.doc && DV.id===dr.id){ S.docPos[dr.id] = dr.page; saveLocal(); } }
   var isPlan = /^plan(\/|$)/.test(r) || r==="journal";
   var isHrV = /^(hr|st)(\/|$)/.test(r), cxv = isHrV ? r.split("/")[0] : "";
   var isFw = /^st\/fw(\/|$)/.test(r);
-  var v = isFw ? (window.STFW ? window.STFW.view(r) : '<p class="lead">Loading…</p>') : isHrV ? (window.FLC && window.FLC[cxv] ? window.FLC[cxv].view(r) : '<p class="lead">Loading…</p>') : isPlan ? (window.FLPlan ? window.FLPlan.view(r) : '<p class="lead">Loading the planner…</p>') : dr ? vDoc(dr) : m ? (vTopic(+m[1]) + openQsHtml(+m[1])) : msol ? vSolution(msol[1]) : mcard ? vCards(mcard[1]) : /^dm(\/|$)/.test(r) ? vDm() : ({home:vHome, dm:vDm, "dm/q1":vDm, "dm/q2":vDm, map:vMap, cheat:vCheat, "slidex-t4":vSlideEx, "intang-t3":vIntang, "malaga-t3":vMalaga, universe:vUniverse, practice:vPractice, "level-check":vCheck, "context-check":vContext, reading:vReading, "dev-notes":vDev, account:vAccount}[r] || vMap)();
-  if(cxv==="hr") v = archBar("HRM") + v; else if(!isHrV && r!=="home" && !/^dm/.test(r) && r!=="account" && r!=="dev-notes" && !(dr && /^(st|hr)-/.test(dr.id))) v = archBar("IFRS") + v;
+  var isCf = /^cf\//.test(r);
+  var v = isCf ? (window.CFP ? window.CFP.view(r) : '<p class="lead">Loading…</p>') : isFw ? (window.STFW ? window.STFW.view(r) : '<p class="lead">Loading…</p>') : isHrV ? (window.FLC && window.FLC[cxv] ? window.FLC[cxv].view(r) : '<p class="lead">Loading…</p>') : isPlan ? (window.FLPlan ? window.FLPlan.view(r) : '<p class="lead">Loading the planner…</p>') : dr ? vDoc(dr) : m ? (vTopic(+m[1]) + openQsHtml(+m[1])) : msol ? vSolution(msol[1]) : mcard ? vCards(mcard[1]) : /^dm(\/|$)/.test(r) ? vDm() : ({home:vHome, dm:vDm, "dm/q1":vDm, "dm/q2":vDm, map:vMap, cheat:vCheat, "slidex-t4":vSlideEx, "intang-t3":vIntang, "malaga-t3":vMalaga, universe:vUniverse, practice:vPractice, "level-check":vCheck, "context-check":vContext, reading:vReading, "dev-notes":vDev, account:vAccount}[r] || vMap)();
+  if(cxv==="hr") v = archBar("HRM") + v; else if(!isHrV && !isCf && r!=="home" && !/^dm/.test(r) && r!=="account" && r!=="dev-notes" && !(dr && /^(st|hr)-/.test(dr.id))) v = archBar("IFRS") + v;
   document.body.classList.toggle("home", r==="home" || /^dm/.test(r));
   app.innerHTML = v;
   if(document.getElementById("city")) mountCity();
   if(isPlan && window.FLPlan) window.FLPlan.after(r);
   if(isFw && window.STFW){ window.fwRender = render; window.STFW.after(r); } else if(isHrV && window.FLC && window.FLC[cxv]) window.FLC[cxv].after(r);
   if(/^dm\/q/.test(r)) dmSearchInit();
+  if(isCf && window.CFP){ window.cfRender = render; window.CFP.after(r); }
   if(/^dm\/(prep|x\/|tf|cheat)/.test(r) && window.DMP){ window.dmRender = render; window.DMP.after(r); }
   if(dr && DV.doc) drawDoc(Math.min(Math.max(1, dr.page), DV.doc.numPages));
   if(msol || mcard) tick = setInterval(function(){
@@ -2579,7 +2581,7 @@ render(); setSync(); initCloud(); bookCheck().then(render);
 <script src="plan.js"></script>
 <script src="hr.js"></script>
 <script src="st.js"></script>
-<script src="dmfacts.js"></script><script src="dmprep.js"></script><script src="stfw.js"></script>
+<script src="dmfacts.js"></script><script src="dmprep.js"></script><script src="stfw.js"></script><script src="cfprep.js"></script>
 <script src="tts.js"></script>
 <button id="toTop" type="button" aria-label="Back to the top" onclick="window.scrollTo({top:0,behavior:'smooth'})" style="position:fixed;left:14px;bottom:18px;z-index:60;display:none;border:1px solid var(--line,#3a4a44);background:var(--card,#1d2925);color:var(--ink,#eee);border-radius:999px;padding:10px 14px;font:600 14px system-ui">⇡ Top</button><script>addEventListener("scroll",function(){var b=document.getElementById("toTop");if(b)b.style.display=scrollY>700?"block":"none";},{passive:true});</script>
 </body>
