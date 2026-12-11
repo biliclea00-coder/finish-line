@@ -65,7 +65,7 @@ function hub(){
       '<li><b>Retrieve:</b> answer each card\'s prompt without looking, then compare.</li>'+
       '<li><b>Apply:</b> do the case question on the ★ and ⚖ cards.</li>'+
       '<li><b>Feedback:</b> tap how it went. Gaps are saved for later revision.</li></ol></div>'+
-    '<div class="kmprog"><div style="width:'+Math.round(100*done/Math.max(1,tot))+'%"></div></div><div class="lead" style="font-size:14px">'+done+' of '+tot+' done'+(gaps?' · <a href="#st/km/gaps">'+gaps+' gaps to revisit</a>':'')+'</div>'+
+    '<div class="kmprog"><div style="width:'+Math.round(100*done/Math.max(1,tot))+'%"></div></div><div class="lead" style="font-size:14px">'+done+' of '+tot+' done'+(gaps?' · <a href="#st/km/gaps">'+gaps+(gaps===1?' gap':' gaps')+' to revisit</a>':'')+'</div>'+
     Q.map(function(q){ var ids = q.c.map(function(c){ return c.id; }), d = ids.filter(function(id){ return S.st[id]==="ok"; }).length;
       return '<a class="tile" href="#st/km/q'+q.n+'"><div class="row"><b>'+q.icon+' Q'+q.n+' · '+esc(q.q)+'</b></div><small>'+ids.length+' concepts · '+q.c.filter(function(c){return c.s;}).length+' ★ · '+d+' done</small><div class="kmprog sm"><div style="width:'+Math.round(100*d/ids.length)+'%"></div></div></a>'; }).join("")+
     '<div class="card"><b>Legend</b><div class="kmleg">'+Object.keys(TY).map(function(k){ return '<div>'+tag({t:k})+' <span class="lead">'+TY[k].obj+'</span></div>'; }).join("")+'<div><span class="kmstar">★</span> <span class="lead">name to memorise and cite</span></div><div><span class="kmrf">ref.</span> <span class="lead">for accuracy only, don\'t memorise</span></div></div></div>'+
