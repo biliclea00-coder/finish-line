@@ -359,6 +359,7 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 .kmprog{height:8px;border-radius:99px;background:var(--idle-bg);overflow:hidden}.kmprog div{height:100%;background:var(--good)}.kmprog.sm{height:5px;margin-top:6px}
 .kmstory p{margin:6px 0}.kmrow summary{cursor:pointer;line-height:1.45}.kmleg{display:flex;flex-direction:column;gap:6px;margin-top:6px}.kmhow ol{margin:6px 0 0;padding-left:20px}
 .kmcase p{margin:8px 0;line-height:1.5}.kmex{margin-top:8px}.kmex table{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}.kmex td{border-top:1px solid var(--line);padding:5px 4px;vertical-align:top}.kmex td:first-child{color:var(--muted);width:45%}.kmsrc{font-size:12px;color:var(--muted);margin-top:8px}.kmcasebox summary{cursor:pointer}
+.dmleft td{text-align:left!important}
 </style>
 </head>
 <body>
@@ -1431,6 +1432,7 @@ function vHome(){
 }
 function vDm(){
   var r = route();
+  if(/^dm\/(mock|extra)$/.test(r)) return window.DMM ? window.DMM.view(r) : '<p class="lead">Loading…</p>';
   if(/^dm\/(prep|x\/|tf|cheat)/.test(r)) return window.DMP ? window.DMP.view(r) : '<p class="lead">Loading…</p>';
   if(r==="dm/q1" || r==="dm/q2"){ var q = r==="dm/q1" ? 1 : 2, ss = q===1 ? [1,2,3,4,5] : [6,7,8,9,10];
     var rows = (window.DMF||[]).filter(function(f){ return ss.indexOf(f[0])>=0; });
@@ -1440,7 +1442,7 @@ function vDm(){
   }
   return '<a class="back" href="#home">← All subjects</a><div class="stack"><h1>Data-Driven Marketing</h1><p class="lead">Exam Tue 15 Dec, 10:00, room B-122 (you finish at 12:00). One double-sided A4 cheat sheet and the ESCP calculator allowed.</p></div>'+
     '<a class="btn" href="#dm/q1">Quiz 1 search · Sessions 1–5</a><a class="btn" href="#dm/q2">Quiz 2 search · Sessions 6–10</a>'+
-    '<a class="btn" href="#dm/prep">Exam prep · exercises by predicted points</a><a class="btn ghost" href="#dm/tf">Part A true/false drill</a><a class="btn ghost" href="#dm/cheat">A4 cheat sheet to print</a>';
+    '<a class="btn" href="#dm/prep">Exam prep · exercises by predicted points</a><a class="btn" href="#dm/mock">Timed mock exam 2026/27 · official answers</a><a class="btn ghost" href="#dm/tf">Part A true/false drill</a><a class="btn ghost" href="#dm/extra">Session 4 add-ons: Patagonia and Ryanair</a><a class="btn ghost" href="#dm/cheat">A4 cheat sheet to print</a>';
 }
 
 function dmSearchInit(){
@@ -2382,7 +2384,7 @@ function render(){
   if(tick){ clearInterval(tick); tick = null; }
   killCity();
   var r = route(), m = r.match(/^topic-(\d)$/), msol = r.match(/^solution\/([0-9a-z]+)$/), mcard = r.match(/^cards\/([a-z0-9,-]+)$/);
-  var cxm = r.match(/^(hr|st)(\/|$)/) || r.match(/^doc\/(hr|st)-/), cx = cxm ? cxm[1] : null, tabs = cx ? CTABS[cx] : r==="home" ? [] : /^cf(\/|$)/.test(r) ? [["cf/prep","Practice"],["cf/mock","Mock exam"],["cf/tf","Concepts"],["cf/sheet","Formula sheet"],["home","◂ All subjects"]] : /^dm(\/|$)/.test(r) ? [["home","◂ All subjects"],["dm/prep","Exam prep"],["dm/tf","True/false"],["dm/cheat","Cheat sheet"],["dm","Overview"]] : [["home","◂ All subjects"]].concat(TABS);
+  var cxm = r.match(/^(hr|st)(\/|$)/) || r.match(/^doc\/(hr|st)-/), cx = cxm ? cxm[1] : null, tabs = cx ? CTABS[cx] : r==="home" ? [] : /^cf(\/|$)/.test(r) ? [["cf/prep","Practice"],["cf/mock","Mock exam"],["cf/tf","Concepts"],["cf/sheet","Formula sheet"],["home","◂ All subjects"]] : /^dm(\/|$)/.test(r) ? [["home","◂ All subjects"],["dm/prep","Exam prep"],["dm/mock","Mock exam"],["dm/tf","True/false"],["dm/extra","Add-ons"],["dm/cheat","Cheat sheet"],["dm","Overview"]] : [["home","◂ All subjects"]].concat(TABS);
   nav.innerHTML = tabs.map(function(x){ var cur = (cx ? ctabCur(x, r, cx) : x[0]===r) || (x[0]==="plan" && /^plan\//.test(r)) || (x[0]==="dm/prep" && /^dm\/x\//.test(r)) || (x[0]==="cf/prep" && /^cf\/x\//.test(r)) || (x[0]==="map" && (m || /^doc\//.test(r) || /^solution\//.test(r) || r==="practice" || r==="level-check" || r==="context-check")); return '<a href="#'+x[0]+'"'+(cur?' aria-current="page"':'')+'>'+x[1]+'</a>'; }).join("");
   var dr = docRoute(r);
   if(!dr && DV.err){ DV.err = ""; DV.id = ""; }
@@ -2402,6 +2404,7 @@ function render(){
   if(/^dm\/q/.test(r)) dmSearchInit();
   if(isCf && window.CFP){ window.cfRender = render; window.CFP.after(r); }
   if(/^dm\/(prep|x\/|tf|cheat)/.test(r) && window.DMP){ window.dmRender = render; window.DMP.after(r); }
+  if(/^dm\/(mock|extra)$/.test(r) && window.DMM){ window.dmRender = render; window.DMM.after(r); }
   if(dr && DV.doc) drawDoc(Math.min(Math.max(1, dr.page), DV.doc.numPages));
   if(msol || mcard) tick = setInterval(function(){
     var c = document.getElementById("sol-clock"); if(c && solTimer){ var l = Math.max(0, solTimer.secs - Math.floor((Date.now()-solTimer.start)/1000)); c.textContent = Math.floor(l/60)+":"+("0"+l%60).slice(-2)+(l===0?" · time's up":""); }
@@ -2594,7 +2597,7 @@ render(); setSync(); initCloud(); bookCheck().then(render);
 <script src="plan.js"></script>
 <script src="hr.js"></script>
 <script src="st.js"></script>
-<script src="dmfacts.js"></script><script src="dmprep.js"></script><script src="stfw.js"></script><script src="cfprep.js"></script><script src="stkmdata.js"></script><script src="stkmcases.js"></script><script src="stkm.js"></script>
+<script src="dmfacts.js"></script><script src="dmprep.js"></script><script src="stfw.js"></script><script src="cfprep.js"></script><script src="dmmock.js"></script><script src="stkmdata.js"></script><script src="stkmcases.js"></script><script src="stkm.js"></script>
 <script src="tts.js"></script>
 <button id="toTop" type="button" aria-label="Back to the top" onclick="window.scrollTo({top:0,behavior:'smooth'})" style="position:fixed;left:14px;bottom:18px;z-index:60;display:none;border:1px solid var(--line,#3a4a44);background:var(--card,#1d2925);color:var(--ink,#eee);border-radius:999px;padding:10px 14px;font:600 14px system-ui">⇡ Top</button><script>addEventListener("scroll",function(){var b=document.getElementById("toTop");if(b)b.style.display=scrollY>700?"block":"none";},{passive:true});</script>
 </body>

@@ -318,7 +318,14 @@ var TF = [
  ["For a causal claim, x must precede y, be correlated with y, and not be explained by other causes.",1,"Antonakis et al. (2010).",10],
  ["In the Marker Motion simulation, Segment C is the least price-sensitive large-volume segment.",1,"C: highly technical, needs battery life and small sensors.",11],
  ["In the simulation, you are judged only on cumulative profit.",0,"Cumulative profit, cumulative revenue, customer satisfaction and market share.",11],
- ["In the simulation, negative profitability in three quarters in a row gets you fired.",1,"Also any single quarter below −50%.",11]
+ ["In the simulation, negative profitability in three quarters in a row gets you fired.",1,"Also any single quarter below −50%.",11],
+ ["In Mittal et al.'s meta-analysis (2023), customer satisfaction correlates strongly with retention and word of mouth.",1,"r = 0.60 with retention and 0.68 with WOM: large effects (meta-analysis of 245 articles, Session 8).",8],
+ ["Customer satisfaction is more strongly associated with spending than with word of mouth.",0,"Spending r = 0.28 (moderate) vs WOM r = 0.68 (large) in Mittal et al. 2023.",8],
+ ["The link between satisfaction and retention is stronger when retention is measured as an intention than as actual behaviour.",1,"Intentions r = 0.65 vs behaviour r = 0.21: stated loyalty overstates real loyalty (Mittal et al. 2023).",8],
+ ["Customer satisfaction has a larger association with firm-level financial outcomes (profit, stock returns) than with customer-level outcomes such as retention.",0,"Firm-level links are small (profit r = 0.10, stock returns 0.08) compared with retention 0.60 (Mittal et al. 2023).",8],
+ ["In B2B markets the satisfaction–retention link is weaker than in B2C markets.",0,"It is stronger in B2B (r = 0.66) than in B2C (r = 0.55), Mittal et al. 2023.",8],
+ ["Coding 12 forum excerpts about Patagonia's repair service gives a sentiment ratio that represents all Patagonia customers.",0,"A small, self-selected forum sample is not representative; complaints are over-represented (Session 4 add-on).",4],
+ ["In social listening, Google Trends data show how positively people feel about a topic.",0,"Google Trends shows relative search interest over time, not sentiment (Session 4 Ryanair add-on).",4]
 ];
 
 ORDER.sort(function(a,b){ return W[b][0]-W[a][0]; });
