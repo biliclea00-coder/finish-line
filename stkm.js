@@ -54,6 +54,23 @@ function partsVis(c){
   return '<div class="kmparts">'+c.p.map(function(p, i){ return '<div class="kmpart" style="border-color:'+t.col+'"><span class="kmpn" style="background:'+t.col+'">'+(i+1)+'</span><b>'+esc(p[0])+'</b>'+(p[1] ? '<div>'+rich(p[1])+'</div>' : '')+'</div>'; }).join("")+'</div>';
 }
 
+/* ---------- cases ---------- */
+function CS(id){ return (window.STKMC||{})[id]; }
+function caseBody(k){
+  var c = CS(k); if(!c) return "";
+  return '<div class="kmcase">'+c.text.map(function(p){ return '<p>'+p+'</p>'; }).join("")+
+    (c.ex||[]).map(function(x){ return '<div class="kmex"><b>📊 '+esc(x.t)+'</b><table>'+x.r.map(function(r){ return '<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>'; }).join("")+'</table></div>'; }).join("")+
+    '<div class="kmsrc">Sources: '+esc(c.src)+'</div></div>';
+}
+function caseCards(k){ return ORDER.filter(function(id){ return C[id].a && C[id].a.cs===k; }); }
+function casePage(k){
+  var c = CS(k); if(!c) return hub(); var S = L(), ids = caseCards(k), d = ids.filter(function(id){ return S.st[id]==="ok"; }).length;
+  return '<div class="hr stack"><a href="#st/km" class="lead">‹ All key questions</a><div class="phero"><div class="lead">Case bank · '+esc(c.type)+'</div><div class="hq">'+c.icon+' '+esc(c.name)+'</div><div class="lead" style="font-size:13px">'+esc(c.date)+'</div></div>'+
+    '<div class="card"><b>📄 The case</b>'+caseBody(k)+'</div>'+
+    '<div class="card"><b>🧩 Practise this case: '+ids.length+' frameworks</b><div class="lead" style="font-size:13px">'+d+' done. Doing them all is close to a full mock exam on '+esc(c.name)+'.</div></div>'+
+    ids.map(function(id){ var x = C[id]; return '<a class="tile" href="#st/km/c/'+id+'/a"><div class="row"><b>'+stDot(id,S)+(x.s?'★ ':'')+esc(x.short||x.nm)+'</b><span class="lead" style="font-size:12px">Q'+x.q+'</span></div><small>'+esc(x.a.q.slice(0,110))+(x.a.q.length>110?'…':'')+'</small></a>'; }).join("")+'</div>';
+}
+
 /* ---------- pages ---------- */
 function hub(){
   var S = L(), tot = ORDER.length, done = ORDER.filter(function(id){ return S.st[id]==="ok"; }).length, gaps = ORDER.filter(function(id){ return /^(u|w|fl)$/.test(S.st[id]||""); }).length;
@@ -68,6 +85,8 @@ function hub(){
     '<div class="kmprog"><div style="width:'+Math.round(100*done/Math.max(1,tot))+'%"></div></div><div class="lead" style="font-size:14px">'+done+' of '+tot+' done'+(gaps?' · <a href="#st/km/gaps">'+gaps+(gaps===1?' gap':' gaps')+' to revisit</a>':'')+'</div>'+
     Q.map(function(q){ var ids = q.c.map(function(c){ return c.id; }), d = ids.filter(function(id){ return S.st[id]==="ok"; }).length;
       return '<a class="tile" href="#st/km/q'+q.n+'"><div class="row"><b>'+q.icon+' Q'+q.n+' · '+esc(q.q)+'</b></div><small>'+ids.length+' concepts · '+q.c.filter(function(c){return c.s;}).length+' ★ · '+d+' done</small><div class="kmprog sm"><div style="width:'+Math.round(100*d/ids.length)+'%"></div></div></a>'; }).join("")+
+    '<h2 style="margin:6px 0 0">📚 Case bank</h2><p class="lead" style="font-size:14px">Six real cases. Every Apply question uses one of them, so each case comes back across many frameworks.</p>'+
+    Object.keys(window.STKMC||{}).map(function(k){ var c = CS(k), n = caseCards(k).length; return '<a class="tile" href="#st/km/case/'+k+'"><div class="row"><b>'+c.icon+' '+esc(c.name)+'</b></div><small>'+esc(c.type)+' · '+n+' frameworks</small></a>'; }).join("")+
     '<div class="card"><b>Legend</b><div class="kmleg">'+Object.keys(TY).map(function(k){ return '<div>'+tag({t:k})+' <span class="lead">'+TY[k].obj+'</span></div>'; }).join("")+'<div><span class="kmstar">★</span> <span class="lead">name to memorise and cite</span></div><div><span class="kmrf">ref.</span> <span class="lead">for accuracy only, don\'t memorise</span></div></div></div>'+
     '<p class="lead"><a href="#st/overview">Old view by session</a></p></div>';
 }
@@ -108,7 +127,9 @@ function card(id, stage){
         : '<button class="btn" data-kmshow="'+id+'r">Reveal the answer</button>');
   } else if(stage==="a" && c.a){
     var sh2 = S.sh[id+"a"] || st==="w";
-    body = '<div class="card"><div class="lead" style="font-size:13px">📎 '+esc(c.a.src)+'</div><div>'+rich(c.a.q)+'</div></div>'+
+    var cz = CS(c.a.cs);
+    body = (cz ? '<details class="card kmcasebox"><summary><b>📄 Case: '+cz.icon+' '+esc(cz.name)+'</b> <span class="lead" style="font-size:13px">tap to read the facts</span></summary>'+caseBody(c.a.cs)+'<a class="btn small ghost" href="#st/km/case/'+c.a.cs+'">All frameworks on this case ›</a></details>' : '')+
+      '<div class="card"><div class="lead" style="font-size:13px">📎 '+(cz ? esc(cz.name)+' · '+esc(cz.type) : esc(c.a.src||''))+'</div><div>'+rich(c.a.q)+'</div><div class="lead" style="font-size:12px;margin-top:6px">Use only the facts in the case above, as in the exam.</div></div>'+
       '<textarea class="kmta" data-kmt="'+id+'a" rows="7" placeholder="Write your answer first: claim, case fact, so-what…">'+esc(S.tx[id+"a"]||"")+'</textarea>'+
       (sh2 ? '<div class="card" style="border-color:var(--good)"><b>'+(st==="w"?'Worked example: read it, then close it and retry in your own words':'Model answer')+'</b><div>'+rich(c.a.m)+'</div></div><a class="btn" href="#st/km/c/'+id+'/f">How did it go? ›</a>'
         : '<button class="btn" data-kmshow="'+id+'a">Show the model answer</button>');
@@ -155,6 +176,7 @@ function view(r){
   if(r==="st/km/gaps") return gaps();
   if(r==="st/km/break") return brk();
   if((m = r.match(/^st\/km\/q(\d+)$/))) return qPage(+m[1]);
+  if((m = r.match(/^st\/km\/case\/([a-z]+)$/))) return casePage(m[1]);
   if((m = r.match(/^st\/km\/c\/([a-z0-9-]+)(?:\/([uraf]))?$/))) return card(m[1], m[2]);
   return hub();
 }
