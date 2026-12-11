@@ -1395,7 +1395,7 @@ function mountCity(){
 var EXAMS = [
   {id:"st", t:"Strategy", code:"PF00", d:"2026-12-14", note:"2 h + 40 min", href:"#st", ready:true},
   {id:"dm", t:"Data-Driven Marketing", code:"MM03", d:"2026-12-15", note:"being built next", href:null},
-  {id:"cf", t:"Corporate Finance", code:"FF01", d:"2026-12-16", note:"2 h + 40 min · calculations", href:"#cf/prep", ready:true},
+  {id:"cf", t:"Corporate Finance", code:"FF01", d:"2026-12-16", note:"2 h + 40 min · 15 MC + short answers", href:"#cf/prep", ready:true},
   {id:"mc", t:"Management Control", code:"AF01", d:"2026-12-17", note:"closed book · not built yet", href:null}
 ];
 var ARCH = [
@@ -2370,7 +2370,7 @@ function render(){
   if(tick){ clearInterval(tick); tick = null; }
   killCity();
   var r = route(), m = r.match(/^topic-(\d)$/), msol = r.match(/^solution\/([0-9a-z]+)$/), mcard = r.match(/^cards\/([a-z0-9,-]+)$/);
-  var cxm = r.match(/^(hr|st)(\/|$)/) || r.match(/^doc\/(hr|st)-/), cx = cxm ? cxm[1] : null, tabs = cx ? CTABS[cx] : r==="home" ? [] : /^cf(\/|$)/.test(r) ? [["cf/prep","Calculations"],["cf/tf","Concepts"],["home","◂ All subjects"]] : /^dm(\/|$)/.test(r) ? [["home","◂ All subjects"],["dm/prep","Exam prep"],["dm/tf","True/false"],["dm/cheat","Cheat sheet"],["dm","Overview"]] : [["home","◂ All subjects"]].concat(TABS);
+  var cxm = r.match(/^(hr|st)(\/|$)/) || r.match(/^doc\/(hr|st)-/), cx = cxm ? cxm[1] : null, tabs = cx ? CTABS[cx] : r==="home" ? [] : /^cf(\/|$)/.test(r) ? [["cf/prep","Practice"],["cf/mock","Mock exam"],["cf/tf","Concepts"],["cf/sheet","Formula sheet"],["home","◂ All subjects"]] : /^dm(\/|$)/.test(r) ? [["home","◂ All subjects"],["dm/prep","Exam prep"],["dm/tf","True/false"],["dm/cheat","Cheat sheet"],["dm","Overview"]] : [["home","◂ All subjects"]].concat(TABS);
   nav.innerHTML = tabs.map(function(x){ var cur = (cx ? ctabCur(x, r, cx) : x[0]===r) || (x[0]==="plan" && /^plan\//.test(r)) || (x[0]==="dm/prep" && /^dm\/x\//.test(r)) || (x[0]==="cf/prep" && /^cf\/x\//.test(r)) || (x[0]==="map" && (m || /^doc\//.test(r) || /^solution\//.test(r) || r==="practice" || r==="level-check" || r==="context-check")); return '<a href="#'+x[0]+'"'+(cur?' aria-current="page"':'')+'>'+x[1]+'</a>'; }).join("");
   var dr = docRoute(r);
   if(!dr && DV.err){ DV.err = ""; DV.id = ""; }

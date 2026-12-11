@@ -266,6 +266,98 @@ def("put", {s:"S11", title:"Protective put: profit and loss at expiry",
       parts:[P("P&L on the stock (€)", sp, 0.005, "€"), P("P&L on the put (€)", op, 0.005, "€"), P("Balance (€)", sp+op, 0.005, "€")],
       sol:'<p>Stock '+f(ST)+' − '+f(S0)+' = <b>'+f(sp)+'</b>. Put max('+f(K)+' − '+f(ST)+', 0) − '+f(pr)+' = <b>'+f(op)+'</b>. Balance <b>'+f(sp+op)+'</b>. Below the strike the balance is always −'+f(pr)+'; above it, stock gain − '+f(pr)+'.</p>'}; }});
 
+/* ---------------- types added from the 2025 mock exam ---------------- */
+def("retsplit", {s:"S2", title:"Total return when there was a stock split", mock:"Mock MC 1",
+  diag:eq('<span class="k">R</span> = (value of your shares now + dividends received − amount paid) ÷ amount paid','Count your shares AFTER the split: a 1:2 reverse split turns 100 shares into 50; a 2-for-1 split turns them into 200.'),
+  guess:{q:"You bought 100 shares at €20. After a 1:2 reverse split the price is €40. Ignoring dividends, your return is…", o:["+100%","0%","−50%","+50%"], a:1, why:"You now hold 50 shares × €40 = €2,000, exactly what you paid."},
+  how:["Shares now = shares bought × split factor (1:2 reverse → × ½; 2-for-1 → × 2).","Value now = shares now × price now.","Add all dividends received (total, not per share, if given as a total).","Return = (value now + dividends − amount paid) ÷ amount paid."],
+  gen:function(m){ var sp = m.p([[1,2],[2,1],[3,2],[1,3]]), n = m.p([100,200,300]), p0 = m.d2(10,40), fac = sp[0]/sp[1], p1 = Math.round(p0/fac*m.d2(0.85,1.15)*100)/100, dv = m.d2(5,40), paid = n*p0, now = n*fac*p1, r = (now+dv-paid)/paid*100;
+    return {story:'One year ago you bought '+n+' shares at '+eur(p0,2)+'. During the year the company did a '+(sp[0]<sp[1]?'"'+sp[0]+':'+sp[1]+' reverse stock split" ('+sp[0]+' new share for '+sp[1]+' old)':sp[0]+'-for-'+sp[1]+' stock split')+'. Today the share price is '+eur(p1,2)+'. You received '+eur(dv,2)+' of dividends in total.', table:"",
+      parts:[P("Number of shares you hold now", n*fac, 0.01, ""), P("Total return (%)", r, 0.02, "%")],
+      sol:'<p>Shares: '+n+' × '+sp[0]+'/'+sp[1]+' = <b>'+f(n*fac,0)+'</b>. ('+f(n*fac,0)+' × '+f(p1)+' + '+f(dv)+' − '+f(paid)+') ÷ '+f(paid)+' = <b>'+f(r)+'%</b>.</p>'}; }});
+
+def("cagr", {s:"S2", title:"Yearly returns, CAGR and arithmetic average", mock:"Mock Part 2 Q1, MC 2",
+  diag:eq('<span class="k">r<sub>t</sub></span> = (P<sub>t</sub> + Div<sub>t</sub>) ÷ P<sub>t−1</sub> − 1 &nbsp; · &nbsp; <span class="k">CAGR</span> = [(1+r<sub>1</sub>)(1+r<sub>2</sub>)…(1+r<sub>n</sub>)]<sup>1/n</sup> − 1','CAGR (geometric) describes past performance over time; the arithmetic average is the estimate of an expected return.'),
+  guess:{q:"Which average is the better estimate of next year's expected return?", o:["CAGR","Arithmetic average","The last year's return","The dividend yield"], a:1, why:"The mock's solution: the CAGR is not a good estimate of the expected return; use the arithmetic average. CAGR compares past performance across time."},
+  how:["Each year: (price + dividend) ÷ last year's price − 1.","Dividend yield = dividend ÷ last year's price.","CAGR = (product of (1 + r))^(1/n) − 1.","Arithmetic average = sum of returns ÷ n."],
+  gen:function(m){ var p = [m.d2(30,60)]; for(var i=0;i<3;i++) p.push(Math.round(p[i]*m.d2(0.8,1.15)*100)/100); var d = [0,m.d2(0.8,2.5),m.d2(0.8,2.5),m.d2(0.8,2.5)];
+    var r = [1,2,3].map(function(t){ return (p[t]+d[t])/p[t-1]-1; }), cg = Math.pow((1+r[0])*(1+r[1])*(1+r[2]),1/3)-1, ar = sum(r)/3;
+    return {story:'A company pays one dividend a year, on the date shown. Dividends are reinvested.', table:tbl(["Year","Price","Dividend"],p.map(function(x,t){ return ["Year "+t, eur(x,2), t?eur(d[t],2):"—"]; })),
+      parts:[P("Return in year 3 (%)", r[2]*100, 0.02, "%"), P("Dividend yield in year 3 (%)", d[3]/p[2]*100, 0.02, "%"), P("CAGR over the three years (%)", cg*100, 0.03, "%"), P("Arithmetic average return (%)", ar*100, 0.03, "%")],
+      sol:'<p>Returns: '+r.map(function(x){ return pc(x); }).join(', ')+'. Dividend yield '+f(d[3])+' ÷ '+f(p[2])+' = <b>'+pc(d[3]/p[2])+'</b>. CAGR = ('+r.map(function(x){ return f(1+x,4); }).join(' × ')+')<sup>1/3</sup> − 1 = <b>'+pc(cg)+'</b>. Arithmetic <b>'+pc(ar)+'</b>; that one estimates the expected return.</p>'}; }});
+
+def("sharpe", {s:"S3", title:"Sharpe ratio, slope of the SML and implied beta", mock:"Mock MC 4, 5, 6",
+  diag:eq('<span class="k">Sharpe</span> = (E(R) − r<sub>f</sub>) ÷ σ &nbsp; · &nbsp; <span class="k">SML slope</span> = E(R<sub>M</sub>) − r<sub>f</sub> &nbsp; · &nbsp; <span class="k">β</span> = (E(R) − r<sub>f</sub>) ÷ (E(R<sub>M</sub>) − r<sub>f</sub>)','Higher Sharpe = better reward per unit of risk. The SML plots return against BETA, so its slope is the market risk premium (not the market\'s Sharpe ratio, which is the slope of the CML).'),
+  guess:{q:"Market return 10%, volatility 25%, r_f 2%. Slope of the SML?", o:["0.32","0.08","0.40","0.10"], a:1, why:"SML slope = market risk premium = 8% = 0.08. 0.32 is the market's Sharpe ratio, the slope of the capital market line."},
+  how:["Sharpe of each fund = excess return ÷ volatility; compare them (no 'above one' rule).","SML slope = E(R_M) − r_f.","Implied beta: solve the CAPM for β.","Careful which line: SML uses beta, CML uses volatility."],
+  gen:function(m){ var rf = m.p([1,2,3]), a = [m.i(6,12), m.i(5,12)], b = [m.i(10,16), m.i(10,18)], rm = m.p([8,9,10]), ri = rm + m.i(1,5);
+    var sa = (a[0]-rf)/a[1], sb = (b[0]-rf)/b[1];
+    return {story:'Risk-free rate '+rf+'%. Fund X: expected return '+a[0]+'%, volatility '+a[1]+'%. Fund Y: '+b[0]+'%, volatility '+b[1]+'%. The market\'s expected return is '+rm+'%. A stock has an expected return of '+ri+'% under the CAPM.', table:"",
+      parts:[P("Sharpe ratio of X", sa, 0.005, ""), P("Sharpe ratio of Y", sb, 0.005, ""), {q:"Which fund offers the better risk–return trade-off?", ch:["X","Y","The same"], a: Math.abs(sa-sb)<0.005?2:(sa>sb?0:1)}, P("Slope of the SML (decimal)", (rm-rf)/100, 0.0005, ""), P("Beta of the stock", (ri-rf)/(rm-rf), 0.005, "")],
+      sol:'<p>X: ('+a[0]+' − '+rf+') ÷ '+a[1]+' = <b>'+f(sa,3)+'</b> · Y: ('+b[0]+' − '+rf+') ÷ '+b[1]+' = <b>'+f(sb,3)+'</b> → '+(sa>sb?'X':'Y')+' is better. SML slope = '+rm+'% − '+rf+'% = <b>'+f((rm-rf)/100,2)+'</b>. β = ('+ri+' − '+rf+') ÷ ('+rm+' − '+rf+') = <b>'+f((ri-rf)/(rm-rf),3)+'</b>.</p>'}; }});
+
+def("mkteff", {s:"S4–5", title:"Is the market portfolio efficient? (Does the CAPM hold?)", mock:"Mock Part 2 Q3",
+  diag:eq('The CAPM holds only if the <span class="k">market portfolio has the highest Sharpe ratio</span>.','Compute E(R_M) and σ_M with the two-asset formulas, then compare Sharpe ratios.'),
+  guess:{q:"If one part of the market has a higher Sharpe ratio than the market itself…", o:["The CAPM holds","The market portfolio is not efficient, so the CAPM does not hold","Nothing follows","The risk-free rate is wrong"], a:1, why:"Mock solution: the market is efficient only if it has the highest Sharpe ratio."},
+  how:["E(R_M) = weighted average of the two parts.","σ_M with the two-asset volatility formula.","Sharpe ratio of each part and of the market.","Market not the highest → not efficient → CAPM fails."],
+  gen:function(m){ var e1 = m.i(14,22), s1 = m.i(25,40), e2 = m.i(4,8), s2 = m.i(4,10), rho = m.p([-0.2,-0.1,0,0.1]), rf = m.p([1,2]);
+    var em = (e1+e2)/2, v = 0.25*s1*s1/1e4+0.25*s2*s2/1e4+2*0.25*rho*s1*s2/1e4, sm = Math.sqrt(v)*100, S1 = (e1-rf)/s1, S2 = (e2-rf)/s2, SM = (em-rf)/sm;
+    return {story:'All stocks fall into two equally sized portfolios. Correlation '+rho+'. Risk-free rate '+rf+'%.', table:tbl(["","E(R)","σ"],[["Portfolio 1",e1+"%",s1+"%"],["Portfolio 2",e2+"%",s2+"%"]]),
+      parts:[P("Expected market return (%)", em, 0.02, "%"), P("Market volatility (%)", sm, 0.05, "%"), P("Sharpe ratio of the market", SM, 0.005, ""), {q:"Does the CAPM hold?", ch:["Yes, the market has the highest Sharpe ratio","No, the market is not efficient"], a: SM>=Math.max(S1,S2)?0:1}],
+      sol:'<p>E(R<sub>M</sub>) = <b>'+f(em)+'%</b> · Var = 0.25 × '+f(s1/100,2)+'² + 0.25 × '+f(s2/100,2)+'² + 2 × 0.25 × '+rho+' × '+f(s1/100,2)+' × '+f(s2/100,2)+' = '+f(v,5)+' → σ<sub>M</sub> = <b>'+f(sm)+'%</b>. Sharpe: P1 '+f(S1,2)+', P2 '+f(S2,2)+', market <b>'+f(SM,2)+'</b> → '+(SM>=Math.max(S1,S2)?'the market is efficient.':'a portfolio beats the market, so it is <b>not efficient</b> and the CAPM does not hold.')+'</p>'}; }});
+
+def("target", {s:"S3", title:"Target-return weights and the zero-risk portfolio (ρ = −1)", mock:"Mock Part 2 Q2",
+  diag:eq('<span class="k">w<sub>1</sub></span> = (target − E(R<sub>2</sub>)) ÷ (E(R<sub>1</sub>) − E(R<sub>2</sub>)) &nbsp; · &nbsp; with ρ = −1: <span class="k">w<sub>1</sub></span> = σ<sub>2</sub> ÷ (σ<sub>1</sub> + σ<sub>2</sub>) gives σ = 0','Perfect negative correlation lets you remove all risk.'),
+  guess:{q:"Two stocks with correlation −1. Can a combination have zero volatility?", o:["No, never","Yes","Only with short selling","Only if their volatilities are equal"], a:1, why:"With ρ = −1, weighting by w1 = σ2 ÷ (σ1 + σ2) cancels all risk."},
+  how:["Target weight: solve target = w1 E(R1) + (1 − w1) E(R2).","Zero-risk weight (ρ = −1): w1 = σ2 ÷ (σ1 + σ2).","w2 = 1 − w1; money = weight × budget.","Report % with two decimals, as the exam asks."],
+  gen:function(m){ var e1 = m.i(8,15), e2 = e1 + m.i(3,8), s1 = m.i(8,15), s2 = m.i(18,30), t = e1 + m.i(1, e2-e1-1), B = m.p([10000,20000,50000]);
+    var w = (t-e2)/(e1-e2), wz = s2/(s1+s2);
+    return {story:'You have '+eur(B)+'. Two stocks with correlation −1: stock 1 E(R) '+e1+'%, σ '+s1+'%; stock 2 E(R) '+e2+'%, σ '+s2+'%.', table:"",
+      parts:[P("Weight of stock 1 for an expected return of "+t+"% (%)", w*100, 0.02, "%"), P("Weight of stock 1 in the zero-volatility portfolio (%)", wz*100, 0.02, "%"), P("€ in stock 1 for the zero-volatility portfolio", wz*B, 2, "€")],
+      sol:'<p>('+t+' − '+e2+') ÷ ('+e1+' − '+e2+') = <b>'+pc(w)+'</b> (stock 2: '+pc(1-w)+'). Zero risk: '+s2+' ÷ ('+s1+' + '+s2+') = <b>'+pc(wz)+'</b> → <b>'+eur(wz*B)+'</b> in stock 1, '+eur((1-wz)*B)+' in stock 2.</p>'}; }});
+
+def("lev", {s:"S6–7", title:"Equity beta from the CAPM, then the asset beta", mock:"Mock Part 2 Q4",
+  diag:eq('<span class="k">β<sub>E</sub></span> = (r<sub>E</sub> − r<sub>f</sub>) ÷ (r<sub>M</sub> − r<sub>f</sub>) &nbsp; · &nbsp; <span class="k">β<sub>U</sub></span> = E/(E+D) × β<sub>E</sub> + D/(E+D) × β<sub>D</sub>','With taxes and β_D = 0 (formula sheet): β_L = β_U [1 + (1 − τ) D/E]. Risky debt carries part of the risk, so the equity beta is LOWER than with risk-free debt.'),
+  guess:{q:"Two firms, same assets and leverage; one has risky debt. Its equity beta is…", o:["Higher","Lower","The same","Zero"], a:1, why:"Debtholders bear part of the risk (β_D > 0), so less is left for equity: β_E = β_U + (β_U − β_D) D/E."},
+  how:["Equity beta: solve the CAPM for β.","Asset beta = E/(E+D) × β_E (+ D/(E+D) × β_D, zero if debt is risk-free).","Explain: the asset beta removes the financial risk of leverage, so it's lower than the equity beta.","With taxes: β_L = β_U × [1 + (1 − τ) D/E]."],
+  gen:function(m){ var E = m.p([100,200,300]), D = m.p([50,100,150]), rf = m.p([2,3]), rm = rf + m.p([4,5,6]), re = rf + m.d1(4,9), T = m.p([0.25,0.3]), de2 = m.p([0.5,0.8,1]);
+    var be = (re-rf)/(rm-rf), bu = E/(E+D)*be, bl = bu*(1+(1-T)*de2);
+    return {story:'A listed firm: equity €'+E+'bn, debt €'+D+'bn (risk-free), expected return on equity '+f(re,1)+'%. Risk-free rate '+rf+'%, expected market return '+rm+'%.', table:"",
+      parts:[P("Equity beta", be, 0.005, ""), P("Asset (unlevered) beta", bu, 0.005, ""), P("Levered beta if D/E became "+de2+" with tax rate "+pc(T,0)+" (formula sheet)", bl, 0.01, "")],
+      sol:'<p>β<sub>E</sub> = ('+f(re,1)+' − '+rf+') ÷ ('+rm+' − '+rf+') = <b>'+f(be,4)+'</b> · β<sub>U</sub> = '+E+'/'+(E+D)+' × '+f(be,4)+' = <b>'+f(bu,4)+'</b> · β<sub>L</sub> = '+f(bu,4)+' × [1 + '+f(1-T,2)+' × '+de2+'] = <b>'+f(bl,4)+'</b>.</p>'}; }});
+
+def("margin", {s:"S6–7", title:"Return on own capital when you borrow (leverage)", mock:"Mock session excursus",
+  diag:eq('<span class="k">r<sub>E</sub></span> = r + D/E × (r − r<sub>D</sub>)','Same logic as MM proposition 2: borrowing magnifies the return on your own money.'),
+  guess:{q:"A stock returns 15%. You fund half with your own money and borrow half at 2%. Your return?", o:["15%","28%","30%","13%"], a:1, why:"15% + 1 × (15% − 2%) = 28%."},
+  how:["D/E = borrowed ÷ own money.","r_E = r + D/E × (r − r_D).","Check with amounts: (total × r − debt × r_D) ÷ own money.","If r < r_D, leverage makes it worse."],
+  gen:function(m){ var r = m.i(-10,25), w = m.p([0.4,0.5,0.6,0.75]), rd = m.p([2,3,4,5]), de = (1-w)/w, re = r+de*(r-rd);
+    return {story:'A stock returned '+r+'% last year. A fund bought it putting in '+pc(w,0)+' own capital and borrowing the rest at '+rd+'%.', table:"",
+      parts:[P("Debt-to-equity ratio", de, 0.005, ""), P("Return on the fund's own capital (%)", re, 0.02, "%")],
+      sol:'<p>D/E = '+f(1-w,2)+' ÷ '+f(w,2)+' = <b>'+f(de,3)+'</b> · '+r+'% + '+f(de,3)+' × ('+r+'% − '+rd+'%) = <b>'+f(re)+'%</b>.</p>'}; }});
+
+def("bookb", {s:"S9–10", title:"Book building: the issue price from the bids", mock:"Mock Part 2 Q6",
+  diag:eq('<span class="k">Issue price</span> = the highest price at which cumulative demand ≥ shares offered','Add up demand from the highest price downwards. IPOs are usually priced below estimated value (underpricing), so first-day returns tend to be positive.'),
+  guess:{q:"Bids are sorted from the highest price down. You stop at the first price where…", o:["Any bid exists","Cumulative demand covers the shares offered","Demand is largest","The price is lowest"], a:1, why:"Everyone bidding at or above that price gets shares at that single price (mock: €59.20 for 1 million shares)."},
+  how:["Sort bids from the highest price.","Cumulate the number of shares.","The issue price is the first (highest) price where the cumulative demand reaches the offering.","Discuss underpricing: issued at a discount because of asymmetric information, so the first-day return is likely positive."],
+  gen:function(m){ var p0 = m.i(20,60), rows = [], cum = 0, N = m.p([1000000,2000000,5000000]), unit = N/10;
+    for(var i=0;i<7;i++){ var q = unit*m.p([1,1,2,2,3,5]); cum += q; rows.push([p0 - i*m.p([0.1,0.2,0.5]) , q, cum]); }
+    rows.forEach(function(r,i){ if(i) r[0] = Math.min(r[0], rows[i-1][0]-0.1); r[0] = Math.round(r[0]*100)/100; });
+    var hit = rows.filter(function(r){ return r[2]>=N; })[0]; if(!hit){ N = rows[5][2]; hit = rows[5]; }
+    return {story:'A company wants to sell '+f(N,0)+' shares in a book-building IPO. The underwriter received these bids:', table:tbl(["Price","Shares bid"],rows.map(function(r){ return [eur(r[0],2), f(r[1],0)]; })),
+      parts:[P("Issue price (€)", hit[0], 0.001, "€")],
+      sol:tbl(["Price","Cumulative demand"],rows.map(function(r){ return [eur(r[0],2), f(r[2],0)+(r===hit?' ← first ≥ '+f(N,0):'')]; }))+'<p>Issue price <b>'+eur(hit[0],2)+'</b>.</p>'}; }});
+
+def("optpay", {s:"S11", title:"Option payoff vs profit at expiry (long and short)", mock:"Mock MC 15, Part 2 Q7",
+  diag:eq('<span class="k">Call payoff</span> = max(0, S − K) &nbsp; · &nbsp; <span class="k">Put payoff</span> = max(0, K − S)','Short position = minus the payoff. P&amp;L adds the premium: buyer pays it (−), seller receives it (+). The exam distinguishes PAYOFF from P&amp;L.'),
+  guess:{q:"You SOLD a call for €1, strike €25; at expiry the stock is €27. Your payoff?", o:["−€2","−€1","+€1","€0"], a:0, why:"Payoff = −max(0, 27 − 25) = −€2. Your P&L is −2 + 1 = −€1 (mock MC 15: answer −2.00)."},
+  how:["Long call: max(0, S − K). Long put: max(0, K − S).","Short: the negative of the same payoff.","P&L long = payoff − premium; P&L short = −payoff + premium.","Drawing: payoff on the y-axis, stock price at expiry on the x-axis, kink at the strike."],
+  gen:function(m){ var t = m.p(["long call","short call","long put","short put"]), K = m.i(20,60), pr = m.p([1,2,3,5]), S = K + m.i(-10,10), call = /call/.test(t), lg = /long/.test(t);
+    var pay = (call?Math.max(0,S-K):Math.max(0,K-S))*(lg?1:-1), pl = pay + (lg?-pr:pr);
+    return {story:'You hold a <b>'+t+'</b> with strike '+eur(K,2)+'; the option premium was '+eur(pr,2)+'. At expiry the stock trades at '+eur(S,2)+'.', table:"",
+      parts:[P("Payoff at expiry (€)", pay, 0.005, "€"), P("Profit or loss (€)", pl, 0.005, "€")],
+      sol:'<p>'+(lg?'':'−')+'max(0, '+(call?f(S)+' − '+f(K):f(K)+' − '+f(S))+') = <b>'+f(pay)+'</b> · P&amp;L = '+f(pay)+(lg?' − ':' + ')+f(pr)+' = <b>'+f(pl)+'</b>.</p>'}; }});
+
+T.capm.mock="Mock MC 6"; T.wacc.mock="Mock MC 10"; T.kd.mock="Mock MC 8"; T.rights.mock="Mock MC 12"; T.tax.mock="Mock Part 2 Q5, MC 11"; T.pfsd.mock="Mock MC 3, Part 2 Q3"; T.bond.mock="Mock MC 14 (callable bond)";
 /* ---------------- course examples (official solutions from the session decks) ---------------- */
 var OFF = '<span class="pill solid">course solution</span>', MINE = '<span class="pill prog">no official key · my worked answer</span>';
 var COURSE = {
@@ -292,6 +384,15 @@ var COURSE = {
  rights:{src:"Sessions 9–10 · ABC SE rights offer", q:"40m shares at €13; 10m new at €10. Price after, value of a right? A holder of 1,000 shares with €2,500 cash?", sol:OFF+"<p>(520 + 100) ÷ 50 = <b>€12.40</b> · (13 − 10) ÷ (4 + 1) = <b>€0.60</b> · wealth <b>€15,500</b> whether she participates or sells her rights.</p>"},
  bond:{src:"Sessions 9–10 · bond valuation", q:"Face €5,000, coupon €250 (5%), 5 years, yield 4%.", sol:OFF+"<p>€250 × 4.4518 + €5,000 × 0.8219 = <b>€5,222.45</b> → quotation <b>104.45%</b>.</p>"},
  fwd:{src:"Session 11 · Siemens hedges $250m", q:"Spot $1.12/€, forward $1.15/€; scenarios $1.25 and $1.05.", sol:OFF+"<p>Spot €223.21m · forward <b>€217.39m</b> · euro strong <b>€200.00m</b> · euro weak <b>€238.10m</b>.</p>"},
+ retsplit:{src:"2025 mock, MC 1 · Atari", q:"100 shares bought at €20.25; 1:2 reverse split; price now €42.00; dividends €10.23 in total.", sol:OFF+"<p>(50 × 42 + 10.23 − 2,025) ÷ 2,025 = <b>4.21%</b> (answer G).</p>"},
+ cagr:{src:"2025 mock, Part 2 Q1 · Ipsos", q:"€48.85 (2022) · €46.40 + 1.35 · €45.44 + 1.65 · €36.44 + 1.85 (2025). Return and dividend yield 2024–25; average over three years?", sol:OFF+"<p>Return <b>−15.74%</b>, dividend yield <b>4.07%</b> · CAGR <b>−5.80%</b>; use the arithmetic average (−5.50%) as the expected-return estimate, not the CAGR.</p>"},
+ sharpe:{src:"2025 mock, MC 4–6", q:"UCL 10% / σ 10%, PL 14% / σ 12%, r_f 2%. Market 10% / σ 25%. A stock expecting 12%.", sol:OFF+"<p>Sharpe UCL <b>0.80</b>, PL <b>1.00</b> → UCL's trade-off is poorer · SML slope <b>0.08</b> · β = 10/8 = <b>1.25</b>.</p>"},
+ mkteff:{src:"2025 mock, Part 2 Q3", q:"Innovative 20% / σ 40%, non-innovative 5% / σ 5%, equal sizes, ρ −0.1, r_f 2%.", sol:OFF+"<p>E(R<sub>M</sub>) <b>12.50%</b>, σ<sub>M</sub> <b>19.91%</b>. Sharpe 0.45 / 0.60 / market 0.53 → market not efficient, <b>CAPM does not hold</b>.</p>"},
+ target:{src:"2025 mock, Part 2 Q2 · Lorna and Shore", q:"€10,000; Lorna 15% / σ 10%, Shore 20% / σ 25%, ρ = −1. Weights for 18%? Lowest volatility?", sol:OFF+"<p>Lorna <b>40%</b>, Shore 60% · zero-volatility: Lorna <b>71.43%</b> (€7,143), Shore 28.57% (€2,857), σ = 0.</p>"},
+ lev:{src:"2025 mock, Part 2 Q4 · Smooth Operator", q:"Equity €100bn, debt €50bn (risk-free), r_E 8%, r_f 2%, r_M 6%.", sol:OFF+"<p>β<sub>E</sub> <b>1.5</b>, β<sub>U</sub> <b>1.0</b>; with risky debt the equity beta would be lower (risk shifts to debtholders).</p>"},
+ margin:{src:"Session 12 · excursus", q:"Stock return 15%; 50% own capital, 50% borrowed at 2%.", sol:OFF+"<p>2 × 15% − 1 × 2% = <b>28%</b> = 15% + 1 × (15% − 2%).</p>"},
+ bookb:{src:"2025 mock, Part 2 Q6 · Ghost Writer", q:"€60.00 100k · €59.60 200k · €59.50 200k · €59.20 500k · €59.10 500k · €59.00 250k · €58.50 250k. 1 million shares.", sol:OFF+"<p>Cumulative demand reaches 1,000,000 at <b>€59.20</b>. Priced below the €65 value (underpricing) → positive first-day return expected.</p>"},
+ optpay:{src:"2025 mock, MC 15 and Part 2 Q7", q:"Short call sold for €1, K €25, S €27. Short put, K €45, premium €12: draw the payoff.", sol:OFF+"<p>Short call payoff <b>−€2.00</b> (P&amp;L −€1) · short put payoff −max(0, 45 − S): −45 at S = 0 up to 0 at S = 45, then flat.</p>"},
  put:{src:"Session 11 · AXA long put hedge", q:"Share €30, put strike €30 for €2. P&L table for share prices €26–34?", sol:OFF+"<p>Balance −2 for every price ≤ 30; then −1 (31), 0 (32), +1 (33), +2 (34). The put caps the loss at the premium.</p>"}
 };
 
@@ -328,10 +429,90 @@ var TF = [
  ["A bond whose coupon rate is above the market yield trades above 100%.",1,"It pays more than required, so it sells at a premium.",9],
  ["A forward contract removes both the downside and the upside of currency moves.",1,"The rate is locked in.",11],
  ["A long put gives the holder the obligation to sell at the strike price.",0,"A right, not an obligation. The writer has the obligation.",11],
- ["Stock plus a long put at the money limits the maximum loss to the premium.",1,"AXA example: balance never below −€2.",11]
+ ["Stock plus a long put at the money limits the maximum loss to the premium.",1,"AXA example: balance never below −€2.",11],
+ ["To compare how different investments performed over past years, use the CAGR rather than the arithmetic average.",1,"Mock MC 2: CAGR = actual compound performance over time.",2],
+ ["The CAGR is the best estimate of a stock's expected return next year.",0,"Use the arithmetic average (mock Part 2 Q1b).",2],
+ ["The slope of the Security Market Line is the market's Sharpe ratio.",0,"The SML slope is the market risk premium; the market Sharpe ratio is the slope of the capital market line.",3],
+ ["A fund with a Sharpe ratio below one is worse than the risk-free asset.",0,"Any positive Sharpe ratio beats the risk-free asset; compare Sharpe ratios between funds instead.",3],
+ ["The CAPM holds only if the market portfolio has the highest Sharpe ratio of all portfolios.",1,"The market must be efficient (mock Part 2 Q3).",4],
+ ["The CAPM implies investors should trade rarely because the market portfolio changes rarely.",1,"Mock MC 7.",4],
+ ["A firm's yield to maturity is the best estimate of its cost of debt.",0,"The yield is the promised return; subtract expected default losses (mock MC 8).",5],
+ ["Fixed costs make a project less risky than variable costs would.",0,"Fixed costs add operating leverage and raise risk; discount costs and revenues separately (mock MC 9).",5],
+ ["With corporate taxes, debt raises firm value by the PV of all interest payments.",0,"By the PV of the interest TAX SHIELDS (mock MC 11).",7],
+ ["Trade-off theory: the optimal debt level is where the marginal benefit of debt equals its marginal cost.",1,"Mock MC 11, answer B.",7],
+ ["Personal taxes on dividends and interest can reduce the tax advantage of corporate debt.",1,"So statement C in mock MC 11 is false.",7],
+ ["Risky debt (β_D > 0) makes the equity beta lower than with risk-free debt, for the same assets and leverage.",1,"Debtholders carry part of the risk (mock Part 2 Q4b).",6],
+ ["Announcing a dividend increase usually lowers the share price.",0,"It signals confidence and tends to raise the price at the announcement (mock MC 13). The price drops by the dividend on the ex-date.",8],
+ ["IPOs are usually priced below the shares' estimated value, so first-day returns tend to be positive.",1,"Underpricing (mock Part 2 Q6b).",9],
+ ["The book-building issue price is the highest price at which cumulative demand covers the shares offered.",1,"Ghost Writer: €59.20 for 1 million shares.",9],
+ ["A callable bond has a lower yield to maturity than an identical non-callable bond.",0,"The issuer's option makes it cheaper, so its yield is HIGHER (mock MC 14).",9],
+ ["The payoff of a short call is −max(0, S − K).",1,"Payoff excludes the premium; the P&L adds it.",11],
+ ["The payoff of a long put includes the premium paid.",0,"The payoff is max(0, K − S); profit/loss subtracts the premium.",11]
 ];
 
 ORDER.forEach(function(id){});
+/* ---------------- 2025 mock exam (official key from the answer sheet; explanations mine) ---------------- */
+var MC = [
+ {q:"One year ago, you bought 100 shares of Atari SA for €20.25 per share. Today Atari's stock is priced at €42.00, but the company did a \"1:2 reverse stock split\" during the year (1 new share for 2 old shares). You also received a total of €10.23 of dividends (on all your shares). Your total return, in percent rounded to two decimals, is closest to:", o:["None of the proposed alternatives","0%","−3.08%","3.70%","−4.21%","3.14%","4.21%","−3.20%"], a:6, why:"After the reverse split you hold 50 shares: (50 × 42 + 10.23 − 100 × 20.25) ÷ 2,025 = 4.21%.", t:"retsplit"},
+ {q:"When should the compound annual growth rate of return (CAGR) be used instead of the arithmetic average of returns?", o:["When comparing the intertemporal performance of different investments","When determining the short-term performance of an investment","When estimating an investment's expected return over a future horizon","When estimating the required return of an investment","When computing the risk-free rate of return"], a:0, why:"CAGR describes what an investment actually earned per year over a past period, so it's the right tool to compare past performance. Expected and required returns use the arithmetic average.", t:"cagr"},
+ {q:"Which of the following statements is CORRECT?", o:["The diversification effect exists when the expected return of a portfolio is lower than the weighted average expected return of its stocks","The risk premium of an investment is its excess volatility relative to the market portfolio","In finance, the variance of a return is also called its volatility","All statements are false","When two stocks are perfectly positively correlated, the portfolio volatility equals the weighted average volatility of the two stocks"], a:4, why:"With ρ = 1 nothing cancels out. Diversification concerns volatility (not expected return), the risk premium is an excess RETURN, and volatility is the standard deviation, not the variance.", t:"pfsd"},
+ {q:"The UCL Fund has an expected return of 10% and a volatility of 10%. The PL Fund has 14% and 12%. The risk-free rate is 2%. Which statement about the Sharpe ratio of the UCL Fund is CORRECT?", o:["Since it is positive, UCL underperforms the risk-free asset","Since it is above one, UCL outperforms PL","Since it is below one, UCL underperforms the risk-free asset","Since it is above one, UCL offers an acceptable trade-off relative to PL","Since it is below one, UCL offers a poor risk-return trade-off relative to PL"], a:4, why:"UCL: (10 − 2) ÷ 10 = 0.80. PL: (14 − 2) ÷ 12 = 1.00. UCL is below one and below PL, so its trade-off is poorer than PL's.", t:"sharpe"},
+ {q:"The market portfolio has an expected return of 10% and a volatility of 25%. The risk-free rate is 2%. What is the slope of the Security Market Line (SML)?", o:["0.08","0.06","0.3","0.24","None of the alternatives","0.42","4"], a:0, why:"The SML plots expected return against beta, so its slope is the market risk premium: 10% − 2% = 0.08. (0.32, the market Sharpe ratio, would be the slope of the capital market line.)", t:"sharpe"},
+ {q:"The risk-free rate is 2% and the expected market return is 10%. Under the CAPM, the expected return on LandMarks PLC is 12%. What is its beta?", o:["1.75","1.50","1.25","1.20","None of the alternatives","2.00","1.00"], a:2, why:"2% + β × 8% = 12% → β = 10 ÷ 8 = 1.25.", t:"capm"},
+ {q:"Why does the CAPM imply that investors should trade very rarely?", o:["Because stock prices change very rarely","Because the market portfolio changes very rarely","Because investors minimise transaction costs, even though they should trade every period","The CAPM is about pricing; it implies nothing about trading","Because trades take too long to execute"], a:1, why:"Under the CAPM everyone holds the market portfolio (plus the risk-free asset), and the market portfolio's composition changes little, so there is little reason to trade.", t:null},
+ {q:"Which statement about estimating a firm's WACC is FALSE?", o:["The best estimate for the cost of debt is the firm's weighted-average yield to maturity across all its debt","Equity and debt should be measured at market value","The WACC is the weighted average after-tax return required by the capital providers on the firm's assets","The cost of equity can be estimated from historical price data, with some error"], a:0, why:"The yield to maturity is the PROMISED return; with default risk the expected return (the cost of debt) is lower: r_D = yield − p × L.", t:"kd"},
+ {q:"A project's estimated costs are completely fixed, while its revenues are not. This implies that:", o:["Revenues and costs should be discounted separately, as they have different risk","The project's risk is lower than with variable costs","The beta of the costs equals the beta of the project","The cash flows should be discounted at the risk-free rate"], a:0, why:"Fixed costs are almost riskless, revenues are risky, so each needs its own discount rate. Fixed costs actually RAISE the project's risk (operating leverage), so B is wrong.", t:null},
+ {q:"TesseracT SA: market capitalisation €50m, debt €30m, cost of equity 10%, pre-tax cost of debt 5%, tax rate 30%. Its WACC is closest to:", o:["7.00%","8.12%","7.56%","7.84%","None of the alternatives","7.28%"], a:2, why:"50/80 × 10% + 30/80 × 5% × 0.7 = 6.25% + 1.31% = 7.56%.", t:"wacc"},
+ {q:"Which of the following statements is CORRECT?", o:["With corporate taxes as the only friction, more debt raises firm value by the PV of all interest payments","If an optimal capital structure exists, it is where the marginal cost of debt equals its marginal benefit","Personal taxes of shareholders and debtholders don't affect the tax advantage of debt","In perfect capital markets, financing choices can raise a project's NPV","With bankruptcy costs, more leverage hedges existing debtholders against default"], a:1, why:"Trade-off theory: add debt until the marginal benefit (tax shield) equals the marginal cost (distress, agency). A is wrong: value rises by the PV of the interest TAX SHIELDS, not of the interest.", t:"tax"},
+ {q:"AKEI SE trades at 100 kr, with 100 million shares. It plans to issue 10 million new shares at 92 kr. The theoretical value of the right that prevents dilution of existing shareholders is closest to:", o:["1.02","0.73","0.08","No right is needed to avoid dilution","8.00"], a:1, why:"(100 − 92) ÷ (100/10 + 1) = 8 ÷ 11 = 0.73 kr.", t:"rights"},
+ {q:"FF01 SA raises its dividend to €5.89 per share from €5. Which statement is CORRECT?", o:["The share price will not be affected","The share price will most likely rise when the dividend is paid out","The share price will most likely rise at the announcement","The market will react negatively to the announcement, as a dividend lowers the share price","All statements are false"], a:2, why:"Dividend signalling: a higher dividend signals management's confidence about future cash flows, so the price rises at the announcement. On payment the price falls by the dividend (ex-dividend).", t:null},
+ {q:"How and why does the yield to maturity of a callable bond differ from that of an otherwise identical bond without the issuer's early redemption option?", o:["The option is valuable, so the callable bond's price is lower and its YTM lower","The option to redeem AFTER maturity is valuable, so price lower and YTM higher","The option is valuable, so the price is higher and the YTM lower","The option is valuable, so the callable bond's price is lower and its YTM higher"], a:3, why:"The call option belongs to the issuer, so investors pay less for the bond; a lower price means a higher yield.", t:"bond"},
+ {q:"An investor holds a short call, sold for €1, which has just reached maturity. Strike €25, spot €27. The investor's payoff is closest to:", o:["2.00","−1.00","0.00","None of the alternatives","1.00","−2.00"], a:5, why:"Payoff = −max(0, 27 − 25) = −€2. (The P&L would be −2 + 1 = −€1: the exam asks for the payoff.)", t:"optpay"}
+];
+var P2 = [
+ {h:"1. Ipsos SA: realized returns (1.5 points)", intro:'Annual dividends, reinvested. 30/09/2022: €48.85 · 30/09/2023: €46.40, dividend €1.35 · 30/09/2024: €45.44, dividend €1.65 · 30/09/2025: €36.44, dividend €1.85.', t:"cagr",
+  sub:[["(a) Total realized return and dividend yield from 30 Sep 2024 to 30 Sep 2025? (0.75)", "R = (36.44 + 1.85) ÷ 45.44 − 1 = <b>−15.74%</b> · dividend yield 1.85 ÷ 45.44 = <b>4.07%</b>."],
+   ["(b) Average realized return over the three years (dividends reinvested). Is it a good estimate of the expected return for someone investing on 1 Oct 2025? (0.75)", "Yearly returns −2.25%, +1.49%, −15.74%. CAGR = [(0.9775)(1.0149)(0.8426)]<sup>1/3</sup> − 1 = <b>−5.80%</b>. The CAGR is not a good estimate of the expected return; use the arithmetic average. <span class=\"note\">(The official sheet prints \"5.5%\"; the arithmetic average of the three returns is −5.50%. Either way, three years of data make it a very noisy estimate.)</span>"]]},
+ {h:"2. Lorna and Shore: ρ = −1 (1.5 points)", intro:'€10,000 to invest. Lorna SE: E(R) 15%, σ 10%. Shore SE: E(R) 20%, σ 25%. Correlation −1.', t:"target",
+  sub:[["(a) Weights of a portfolio with an expected return of 18%? (0.75)", "x<sub>Lorna</sub> = (18 − 20) ÷ (15 − 20) = <b>40%</b>, x<sub>Shore</sub> = <b>60%</b>."],
+   ["(b) Lowest achievable volatility, and how much in each stock? (0.75)", "With ρ = −1 a zero-volatility portfolio exists: x<sub>Lorna</sub> = 25 ÷ (10 + 25) = <b>71.43%</b>, Shore 28.57% → <b>€7,143</b> in Lorna and <b>€2,857</b> in Shore. Volatility <b>0</b>."]]},
+ {h:"3. Innovative vs non-innovative stocks (1.5 points)", intro:'Two equally sized portfolios, correlation −0.1. Innovative: E(R) 20%, σ 40%. Non-innovative: 5%, σ 5%. Risk-free rate 2%.', t:"mkteff",
+  sub:[["(a) Expected return and volatility of the market (equal-weighted)? (0.75)", "E(R<sub>M</sub>) = <b>12.50%</b> · σ<sub>M</sub> = √(0.25 × 0.16 + 0.25 × 0.0025 − 2 × 0.25 × 0.1 × 0.4 × 0.05) = √0.039625 = <b>19.91%</b>."],
+   ["(b) Does the CAPM hold? (Is the market portfolio efficient?) (0.75)", "Sharpe ratios: innovative 0.45, non-innovative <b>0.60</b>, market 0.53. The market is efficient only if it has the highest Sharpe ratio, so it is <b>not efficient and the CAPM does not hold</b>."]]},
+ {h:"4. Smooth Operator and Rocky Biz (1.5 points)", intro:'Smooth Operator SA: market cap €100bn, debt €50bn, no excess cash, expected equity return 8%. Risk-free 2%, market 6%. Perfect capital markets.', t:"lev",
+  sub:[["(a) With risk-free debt, the asset (unlevered) beta? Why does it differ from the equity beta? (0.75)", "β<sub>E</sub> = (8 − 2) ÷ (6 − 2) = <b>1.5</b> · β<sub>U</sub> = 100/150 × 1.5 = <b>1.0</b>. The asset beta removes the financial risk of leverage and reflects only the assets' risk, so it is lower than the equity beta of a levered firm."],
+   ["(b) Rocky Biz: same assets, value and leverage, but its debt is risky. How does its equity beta compare? (0.75, no calculation)", "Same assets → same asset beta. Risky debt means debtholders carry part of the risk, so Rocky Biz's <b>equity beta is lower</b>: a risk transfer from shareholders to debtholders (β<sub>E</sub> = β<sub>U</sub> + (β<sub>U</sub> − β<sub>D</sub>) D/E; e.g. with β<sub>D</sub> = 0.2: 1.4 instead of 1.5)."]]},
+ {h:"5. Club Med leveraged recap (1.5 points)", intro:'Issue €2bn of perpetual bonds at 5% and buy back €2bn of equity. Tax rate 25% for the foreseeable future. Financial distress costs negligible.', t:"tax",
+  sub:[["(a) Impact of the new bonds on firm value (tax shield as risky as the bonds)? (0.75)", "Interest €100m a year → tax shield €25m a year → PV = 25 ÷ 0.05 = <b>€500m</b> (= τ × D = 0.25 × €2bn)."],
+   ["(b) Pre-tax profit was €0.5bn. Could more debt still be advantageous for taxes? (0.75)", "Interest is €0.1bn a year, below the €0.5bn pre-tax profit, so the firm still has taxable income to shield: <b>yes</b>, more debt could add tax shields and value. Also accepted: we can't say for sure without knowing whether interest deductibility is capped (e.g. at 30% of EBIT)."]]},
+ {h:"6. Ghost Writer IPO (1.5 points)", intro:'Bids: €60.00 100,000 · €59.60 200,000 · €59.50 200,000 · €59.20 500,000 · €59.10 500,000 · €59.00 250,000 · €58.50 250,000.', t:"bookb",
+  sub:[["(a) Issue price for 1 million shares? (0.75)", "Cumulative demand: 100,000 · 300,000 · 500,000 · <b>1,000,000 at €59.20</b> → issue price <b>€59.20</b>."],
+   ["(b) The underwriter valued the shares at at least €65. Why the lower issue price, and what about the first-day return? (0.75)", "Signalling / asymmetric information: firms can only issue equity at a discount to outside investors (underpricing). On the first trading day investors buy as long as the price is below the true value, so the <b>first-day return is likely clearly positive</b>, roughly the size of the underpricing."]]},
+ {h:"7. Short put on Renault (1 point)", intro:'You sold a put on Renault (stock at €35.15), strike €45, one year, premium €12. Draw the PAYOFF at expiration against the stock price. Label the axes.', t:"optpay",
+  sub:[["Draw the payoff.", 'Payoff = −max(0, 45 − S): <b>−45 at S = 0</b>, rising one-for-one to <b>0 at S = 45</b>, then flat at 0. Axes: stock price at expiration (€) and payoff at expiration (€); mark the strike. A P&amp;L graph (shifted up by the €12 premium) earned only 0.5 points.'+shortPutSvg()]]}
+];
+function shortPutSvg(){ return '<svg viewBox="0 0 320 170" class="dpsvg" role="img" aria-label="Short put payoff: minus 45 at zero, rising to zero at the strike of 45, flat afterwards"><line x1="40" y1="20" x2="40" y2="150" stroke="currentColor"/><line x1="40" y1="30" x2="310" y2="30" stroke="currentColor"/><polyline points="40,140 140,30 300,30" fill="none" stroke="#c0392b" stroke-width="3"/><line x1="140" y1="22" x2="140" y2="150" stroke="#4a6fa5" stroke-dasharray="4 3"/><text x="142" y="160" font-size="10">K = 45</text><text x="4" y="143" font-size="10">−45</text><text x="20" y="34" font-size="10">0</text><text x="200" y="22" font-size="10">stock price at expiry →</text><text x="44" y="60" font-size="10">payoff (€)</text></svg>'; }
+function mockView(){ var M = S.mock = S.mock || {a:{}, done:false, p2:{}};
+  var h = '<a class="back" href="#cf/prep">← Finance prep</a><div class="stack"><div class="eyebrow">FF01 · 2025/26 mock exam · official answer key</div><h1>Mock exam</h1><p class="lead">Same format as Wednesday: Part 1 has 15 multiple-choice questions (⅔ mark each, 10 marks), Part 2 short calculations and explanations (10 marks). 2 hours, + 40 min for you. Keep the <a href="#cf/sheet">formula sheet</a> open, like in the exam.</p></div>';
+  var right = MC.filter(function(q,i){ return M.a[i]===q.a; }).length;
+  h += '<section class="card"><h2>Part 1 · multiple choice'+(M.done?' · '+right+' of 15 = '+f(right*2/3,2)+' of 10 marks':'')+'</h2>'+(M.done?'':'<p class="note">Pick one answer each, then hand in Part 1.</p>')+'</section>';
+  h += MC.map(function(q,i){ var my = M.a[i];
+    var s = '<section class="card'+(M.done?(my===q.a?' dpq ok':' dpq no'):'')+'"><p><b>Q'+(i+1)+'.</b> '+esc(q.q)+'</p><div class="opts">'+q.o.map(function(o,k){ return '<button type="button" class="opt'+(M.done&&k===q.a?' right':'')+'" data-cfm="'+i+'|'+k+'" aria-pressed="'+(my===k)+'"'+(M.done?' disabled':'')+'><b>'+"ABCDEFGH"[k]+'</b> · '+esc(o)+'</button>'; }).join("")+'</div>';
+    if(M.done) s += '<p class="pl-calm"><b>'+(my===q.a?'Right. ':'Answer '+"ABCDEFGH"[q.a]+'. ')+'</b>'+esc(q.why)+'</p>'+(q.t&&T[q.t]?'<a class="btn ghost small" href="#cf/x/'+q.t+'">Practise: '+esc(T[q.t].title)+'</a>':'');
+    return s+'</section>'; }).join("");
+  h += M.done ? '<button class="btn ghost" data-cfmreset="1">Clear Part 1 and retake</button>' : '<button class="btn" data-cfmdone="1">Hand in Part 1 ('+Object.keys(M.a).length+' of 15 answered)</button>';
+  h += '<section class="card"><h2>Part 2 · short answers and calculations</h2><p class="note">Write on paper with your main steps, numbers to four decimals and percentages to two, as the instructions ask. Then open the official solution and mark yourself.</p></section>';
+  h += P2.map(function(q,i){ return '<section class="card"><h2>'+q.h+'</h2><p>'+q.intro+'</p>'+q.sub.map(function(s,j){ var k = i+"_"+j, st = M.p2[k];
+    return '<div style="margin:10px 0"><p><b>'+s[0]+'</b></p>'+(st?'<div class="dpsol" style="padding:10px;border-radius:12px">'+s[1]+'</div><div class="two">'+[["full","Got it"],["part","Partly"],["miss","Missed"]].map(function(b){ return '<button class="btn small'+(st===b[0]?(b[0]==="full"?' good':b[0]==="miss"?' bad':''):' ghost')+'" data-cfp2="'+k+'|'+b[0]+'">'+b[1]+'</button>'; }).join("")+'</div>':'<button class="btn small" data-cfp2="'+k+'|open">Show the official solution</button>')+'</div>'; }).join("")+(T[q.t]?'<a class="btn ghost small" href="#cf/x/'+q.t+'">Practise this type with fresh numbers</a>':'')+'</section>'; }).join("");
+  return h+'<p class="note">Source: FF01 Corporate Finance 2025/26 final exam, Group A, with solutions; Session 12 mock exam presentation. Explanations of the multiple-choice answers are mine; the answers are the official key.</p>';
+}
+function sheetView(){ return '<a class="back" href="#cf/prep">← Finance prep</a><div class="stack"><div class="eyebrow">Given in the exam paper</div><h1>Formula sheet</h1><p class="lead">This is what you get. Everything else (NPV, MM, tax shield T × D, rights value, payoff vs P&amp;L, book building) you need to know.</p></div>'+
+ '<section class="card"><h2>1. Returns</h2>'+eq('r<sub>t1,t2</sub> = (P<sub>t2</sub> + Div<sub>t2</sub>) ÷ P<sub>t1</sub> − 1','One period, dividend paid at the end.')+eq('r<sub>t1,tn</sub> = (1 + r<sub>t1,t2</sub>)(1 + r<sub>t2,t3</sub>)…(1 + r<sub>tn−1,tn</sub>) − 1','Several periods, dividends reinvested.')+eq('Arithmetic average = (1/n) Σ r<sub>i</sub> &nbsp; · &nbsp; Geometric (CAGR) = [(1+r<sub>1</sub>)…(1+r<sub>n</sub>)]<sup>1/n</sup> − 1')+'</section>'+
+ '<section class="card"><h2>2. Risk</h2>'+eq('σ = √[ 1/(n−1) Σ (r<sub>i</sub> − r̄)² ] &nbsp; · &nbsp; σ<sub>annual</sub> = σ<sub>monthly</sub> × √12')+eq('β<sub>j,M</sub> = ρ<sub>j,M</sub> σ<sub>j</sub> ÷ σ<sub>M</sub> = Cov(r<sub>j</sub>, r<sub>M</sub>) ÷ Var(r<sub>M</sub>)')+'</section>'+
+ '<section class="card"><h2>3. Portfolio theory and CAPM</h2>'+eq('r<sub>p</sub> = w<sub>1</sub>r<sub>1</sub> + (1 − w<sub>1</sub>) r<sub>2</sub>')+eq('σ<sub>P</sub> = √(w<sub>1</sub>²σ<sub>1</sub>² + w<sub>2</sub>²σ<sub>2</sub>² + 2 w<sub>1</sub>w<sub>2</sub>σ<sub>1</sub>σ<sub>2</sub>ρ<sub>1,2</sub>)')+eq('Sharpe S<sub>j</sub> = (E(r<sub>j</sub>) − r<sub>f</sub>) ÷ σ<sub>j</sub> &nbsp; · &nbsp; CAPM E(r<sub>j</sub>) = r<sub>f</sub> + β<sub>j</sub> (E(r<sub>M</sub>) − r<sub>f</sub>)')+'</section>'+
+ '<section class="card"><h2>4. Corporate finance</h2>'+eq('Gordon growth: P<sub>t1</sub> = Div<sub>t2</sub> ÷ (r − g)')+eq('r<sub>D</sub> = contractual yield − prob(default) × expected loss rate')+eq('r<sub>WACC</sub> = E/(E+D) r<sub>E</sub> + D/(E+D) r<sub>D</sub> (1 − τ)')+eq('τ = 0: β<sub>U</sub> = E/(E+D) β<sub>L</sub> + D/(E+D) β<sub>D</sub> &nbsp; · &nbsp; τ ≠ 0, β<sub>D</sub> = 0: β<sub>L</sub> = β<sub>U</sub> [1 + (1 − τ) D/E]')+'</section>'+
+ '<section class="card"><h2>5. Risk management</h2>'+eq('π<sub>Call</sub> = max(0, S − K) &nbsp; · &nbsp; π<sub>Put</sub> = max(0, K − S)','Payoffs at maturity, for the buyer. Seller: the negative.')+'</section><p class="note">Source: FF01 formula sheet (attached to the exam paper).</p>'; }
+
 /* ---------------- progress and views ---------------- */
 function status(id){ var L = S.log[id]||[], days = {}; L.forEach(function(e){ if(e.ok && !e.help) days[e.d] = 1; }); var n = Object.keys(days).length;
   return n>=2 ? "ready" : n===1 ? (days[today()] ? "one-today" : "one") : L.length ? "tried" : "new"; }
@@ -344,9 +525,13 @@ function ladder(){
   var h = '<section class="card dpfin"><div class="eyebrow">FF01 · Wed 16 Dec · 10:00, finish at 12:40</div><div class="big">'+ready+'<span style="font-size:22px"> of '+ORDER.length+'</span></div><p>calculation types exam-ready</p>'+
     '<div class="dplane">'+ORDER.map(function(id){ return '<i class="'+status(id)+'"></i>'; }).join("")+'</div>'+
     '<p class="note">Exam-ready = two correct answers <b>without help</b> on <b>different days</b>. Each try uses fresh numbers; the course\'s own example with its official solution sits on top of each type. The exam paper gives you a formula sheet, so the skill is choosing and applying the formula.</p></section>';
-  var nxt = ORDER.filter(function(id){ var s = status(id); return s==="one" || s==="new" || s==="tried"; })[0];
+  h += '<section class="card"><h2>The exam: 20 marks in 2 hours</h2><p><b>Part 1:</b> 15 multiple-choice questions, ⅔ mark each (10 marks): mostly concepts plus quick calculations. <b>Part 2:</b> 6–7 short questions of 0.75 + 0.75 marks: a calculation and a one-paragraph explanation. Formula sheet given.</p><div class="two"><a class="btn" href="#cf/mock">Do the 2025 mock</a><a class="btn ghost" href="#cf/sheet">See the formula sheet</a></div></section>';
+  var mk2 = ORDER.filter(function(id){ return T[id].mock; });
+  h += '<section class="card"><h2>Start here: what the 2025 mock tested</h2>'+mk2.map(function(id){ var st = status(id); return '<a class="dprow" href="#cf/x/'+id+'"><i class="dot '+st+'"></i><span><b>'+esc(T[id].title)+'</b><br><span class="note">'+T[id].mock+' · '+SLAB[st]+'</span></span></a>'; }).join("")+'</section>';
+  var nxt = mk2.concat(ORDER).filter(function(id){ var s = status(id); return s==="one" || s==="new" || s==="tried"; })[0];
   if(nxt) h += '<a class="btn" href="#cf/x/'+nxt+'">Next: '+esc(T[nxt].title)+'</a>';
   h += '<a class="btn ghost" href="#cf/tf">Concept drill: true or false ('+TF.length+' statements)</a>';
+  h += '<h2 style="margin-top:18px">All types by session</h2>';
   h += SESS.map(function(s){ var ids = ORDER.filter(function(id){ return T[id].s===s[0]; }); return '<section class="card"><h2>'+s[1]+'</h2>'+ids.map(function(id){ var st = status(id);
     return '<a class="dprow" href="#cf/x/'+id+'"><i class="dot '+st+'"></i><span><b>'+esc(T[id].title)+'</b><br><span class="note">'+SLAB[st]+'</span></span></a>'; }).join("")+'</section>'; }).join("");
   return h;
@@ -385,9 +570,11 @@ function tfView(){
   return h+'</section>';
 }
 function view(r){
-  if(r==="cf/prep") return '<div class="stack"><div class="eyebrow">Corporate Finance · FF01 · Pape</div><h1>Finance exam prep</h1><p class="lead">Every calculation the sessions practise, by session. Guess first, then fresh numbers, instant check, worked solution. Mock exams will be added when they arrive, and the list re-ordered by their points.</p></div>'+ladder();
+  if(r==="cf/prep") return '<div class="stack"><div class="eyebrow">Corporate Finance · FF01 · Pape</div><h1>Finance exam prep</h1><p class="lead">Every calculation the sessions and the 2025 mock exam practise. Guess first, then fresh numbers, instant check, worked solution.</p></div>'+ladder();
   var m = r.match(/^cf\/x\/([a-z0-9]+)$/); if(m && T[m[1]]) return exView(m[1]);
   if(r==="cf/tf") return tfView();
+  if(r==="cf/mock") return mockView();
+  if(r==="cf/sheet") return sheetView();
   return '<p>Not found.</p>';
 }
 var bound = false;
@@ -395,10 +582,14 @@ function after(r){
   if(bound) return; bound = true;
   var app = document.getElementById("app");
   function rerender(){ if(window.cfRender) window.cfRender(); }
-  app.addEventListener("click", function(e){ var b = e.target.closest("[data-cpms],[data-cpmo],[data-cpg],[data-cpseen],[data-cpc],[data-cpcheck],[data-cphelp],[data-cpnew],[data-cft],[data-cftnext],[data-cftreset]"); if(!b) return;
+  app.addEventListener("click", function(e){ var b = e.target.closest("[data-cpms],[data-cpmo],[data-cpg],[data-cpseen],[data-cpc],[data-cpcheck],[data-cphelp],[data-cpnew],[data-cft],[data-cftnext],[data-cftreset],[data-cfm],[data-cfmdone],[data-cfmreset],[data-cfp2]"); if(!b) return;
     var d = b.dataset, id;
     if(d.cpms){ S.seen["m_"+d.cpms] = 1; }
     else if(d.cpmo){ S.seen["mo_"+d.cpmo] = 1; }
+    else if(d.cfm){ var mm = d.cfm.split("|"); S.mock = S.mock || {a:{}, done:false, p2:{}}; if(!S.mock.done) S.mock.a[mm[0]] = +mm[1]; }
+    else if(d.cfmdone){ S.mock.done = true; window.scrollTo(0,0); }
+    else if(d.cfmreset){ S.mock.a = {}; S.mock.done = false; window.scrollTo(0,0); }
+    else if(d.cfp2){ var pp = d.cfp2.split("|"); S.mock = S.mock || {a:{}, done:false, p2:{}}; S.mock.p2[pp[0]] = pp[1]; }
     else if(d.cpg){ var q = d.cpg.split("|"); S.seen["g_"+q[0]] = +q[1]; }
     else if(d.cpseen){ S.seen[d.cpseen] = 1; }
     else if(d.cpc){ var q2 = d.cpc.split("|"); cur(q2[0]).ans[q2[1]] = +q2[2]; }
