@@ -347,6 +347,17 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
   .cs .duo table.bs{font-size:6.8pt;margin:.6mm 0}
 }
 .fwsvg text:not([fill]),.dpsvg text:not([fill]){fill:var(--ink)}.fwsvg text[fill="#555"],.dpsvg text[fill="#555"]{fill:var(--muted)}.dpeq,.dpsol,.fwfig img{background:var(--idle-bg)!important;color:var(--ink)}.fwstep{background:var(--surface);color:var(--ink);border-color:var(--deep)}.fwstep.on{background:var(--deep);color:var(--on-deep)}.dmr:first-child{background:var(--warn-bg)}.dpcheat .cs{background:var(--surface)}
+.kmtag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px}.kmstar{color:#d4a017}.kmau{color:var(--muted);font-weight:500}.kmrf{color:var(--muted);font-style:italic;font-weight:400;font-size:.9em}.kmno{color:var(--muted)}
+.kmdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:middle}.kmnew{background:var(--line)}
+.kmflow{display:flex;flex-direction:column;gap:0;margin-top:8px}.kmstep{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--bg)}.kmsh{font-weight:700;font-size:14px}.kmst{font-size:13px;color:var(--muted)}.kmarrow{text-align:center;color:var(--muted);line-height:1.4}
+.kmchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.kmchip{font-size:13px;padding:5px 10px;border:1.5px solid;border-radius:999px;color:var(--ink);text-decoration:none;background:var(--surface)}.kmhi{font-weight:700;box-shadow:0 0 0 2px var(--ink)}
+.kmparts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.kmpart{border:1.5px solid;border-radius:12px;padding:8px 10px;background:var(--surface);font-size:14px}.kmpart div{color:var(--muted);font-size:13px}.kmpn{display:inline-block;width:20px;height:20px;border-radius:50%;color:var(--surface);font-size:12px;text-align:center;line-height:20px;margin-right:6px;font-weight:700}
+.kmvs{display:flex;flex-direction:column;gap:4px}.kmvsb{border:1.5px solid;border-radius:12px;padding:8px 10px;background:var(--surface);font-size:14px}.kmvsb div{color:var(--muted);font-size:13px}.kmvsx{text-align:center;font-weight:700;color:var(--muted);font-size:13px}
+.kmstages{display:flex;gap:6px;overflow-x:auto}.kmstages a{flex:1;white-space:nowrap;text-align:center;font-size:13px;padding:8px 6px;border-radius:10px;border:1px solid var(--line);color:var(--ink);text-decoration:none;background:var(--surface)}.kmstages a[aria-current]{background:var(--deep);color:var(--on-deep);border-color:var(--deep);font-weight:600}
+.kmta{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.kmfb{display:flex;flex-direction:column;gap:8px}.kmfbb{text-align:left;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}.kmfbb small{display:block;color:var(--muted)}
+.kmprog{height:8px;border-radius:99px;background:var(--idle-bg);overflow:hidden}.kmprog div{height:100%;background:var(--good)}.kmprog.sm{height:5px;margin-top:6px}
+.kmstory p{margin:6px 0}.kmrow summary{cursor:pointer;line-height:1.45}.kmleg{display:flex;flex-direction:column;gap:6px;margin-top:6px}.kmhow ol{margin:6px 0 0;padding-left:20px}
 </style>
 </head>
 <body>
@@ -1463,7 +1474,7 @@ function archBar(name){ return '<div class="arch"><span>📦 <b>Archive</b> · t
 /* ================= views ================= */
 var app = document.getElementById("app"), nav = document.getElementById("nav"), tick = null;
 var CTABS = {
-  st:[["st","Strategy exam"],["st/drill","Practice cases"],["st/fw/fd","Foundations"],["st/fw/mock","Mock exam"],["st/fw/mine","My answers"],["st/cards/mixed","Cards"],["st/map","Map"],["st/cases","Class cases"],["home","◂ All subjects"]],
+  st:[["st","Strategy exam"],["st/km","Concepts"],["st/drill","Practice cases"],["st/fw/fd","Foundations"],["st/fw/mock","Mock exam"],["st/fw/mine","My answers"],["st/cards/mixed","Cards"],["st/map","Map"],["st/cases","Class cases"],["home","◂ All subjects"]],
   hr:[["hr","HRM exam"],["hr/drill","Case drills"],["hr/cards/mixed","Cards"],["hr/overview","Theories"],["hr/cases","Class cases"],["home","◂ All subjects"]]
 };
 function ctabCur(x, r, cx){
@@ -2377,14 +2388,15 @@ function render(){
   if(dr){ openDoc(dr); if(DV.doc && DV.id===dr.id){ S.docPos[dr.id] = dr.page; saveLocal(); } }
   var isPlan = /^plan(\/|$)/.test(r) || r==="journal";
   var isHrV = /^(hr|st)(\/|$)/.test(r), cxv = isHrV ? r.split("/")[0] : "";
-  var isFw = /^st\/fw(\/|$)/.test(r);
+  var isFw = /^st\/fw(\/|$)/.test(r), isKm = /^st\/km(\/|$)/.test(r);
   var isCf = /^cf\//.test(r);
-  var v = isCf ? (window.CFP ? window.CFP.view(r) : '<p class="lead">Loading…</p>') : isFw ? (window.STFW ? window.STFW.view(r) : '<p class="lead">Loading…</p>') : isHrV ? (window.FLC && window.FLC[cxv] ? window.FLC[cxv].view(r) : '<p class="lead">Loading…</p>') : isPlan ? (window.FLPlan ? window.FLPlan.view(r) : '<p class="lead">Loading the planner…</p>') : dr ? vDoc(dr) : m ? (vTopic(+m[1]) + openQsHtml(+m[1])) : msol ? vSolution(msol[1]) : mcard ? vCards(mcard[1]) : /^dm(\/|$)/.test(r) ? vDm() : ({home:vHome, dm:vDm, "dm/q1":vDm, "dm/q2":vDm, map:vMap, cheat:vCheat, "slidex-t4":vSlideEx, "intang-t3":vIntang, "malaga-t3":vMalaga, universe:vUniverse, practice:vPractice, "level-check":vCheck, "context-check":vContext, reading:vReading, "dev-notes":vDev, account:vAccount}[r] || vMap)();
+  var v = isKm ? (window.STKM ? window.STKM.view(r) : '<p class="lead">Loading…</p>') : isCf ? (window.CFP ? window.CFP.view(r) : '<p class="lead">Loading…</p>') : isFw ? (window.STFW ? window.STFW.view(r) : '<p class="lead">Loading…</p>') : isHrV ? (window.FLC && window.FLC[cxv] ? window.FLC[cxv].view(r) : '<p class="lead">Loading…</p>') : isPlan ? (window.FLPlan ? window.FLPlan.view(r) : '<p class="lead">Loading the planner…</p>') : dr ? vDoc(dr) : m ? (vTopic(+m[1]) + openQsHtml(+m[1])) : msol ? vSolution(msol[1]) : mcard ? vCards(mcard[1]) : /^dm(\/|$)/.test(r) ? vDm() : ({home:vHome, dm:vDm, "dm/q1":vDm, "dm/q2":vDm, map:vMap, cheat:vCheat, "slidex-t4":vSlideEx, "intang-t3":vIntang, "malaga-t3":vMalaga, universe:vUniverse, practice:vPractice, "level-check":vCheck, "context-check":vContext, reading:vReading, "dev-notes":vDev, account:vAccount}[r] || vMap)();
   if(cxv==="hr") v = archBar("HRM") + v; else if(!isHrV && !isCf && r!=="home" && !/^dm/.test(r) && r!=="account" && r!=="dev-notes" && !(dr && /^(st|hr)-/.test(dr.id))) v = archBar("IFRS") + v;
   document.body.classList.toggle("home", r==="home" || /^dm/.test(r));
   app.innerHTML = v;
   if(document.getElementById("city")) mountCity();
   if(isPlan && window.FLPlan) window.FLPlan.after(r);
+  if(isKm && window.STKM){ window.kmRender = render; window.STKM.after(r); }
   if(isFw && window.STFW){ window.fwRender = render; window.STFW.after(r); } else if(isHrV && window.FLC && window.FLC[cxv]) window.FLC[cxv].after(r);
   if(/^dm\/q/.test(r)) dmSearchInit();
   if(isCf && window.CFP){ window.cfRender = render; window.CFP.after(r); }
@@ -2581,7 +2593,7 @@ render(); setSync(); initCloud(); bookCheck().then(render);
 <script src="plan.js"></script>
 <script src="hr.js"></script>
 <script src="st.js"></script>
-<script src="dmfacts.js"></script><script src="dmprep.js"></script><script src="stfw.js"></script><script src="cfprep.js"></script>
+<script src="dmfacts.js"></script><script src="dmprep.js"></script><script src="stfw.js"></script><script src="cfprep.js"></script><script src="stkmdata.js"></script><script src="stkm.js"></script>
 <script src="tts.js"></script>
 <button id="toTop" type="button" aria-label="Back to the top" onclick="window.scrollTo({top:0,behavior:'smooth'})" style="position:fixed;left:14px;bottom:18px;z-index:60;display:none;border:1px solid var(--line,#3a4a44);background:var(--card,#1d2925);color:var(--ink,#eee);border-radius:999px;padding:10px 14px;font:600 14px system-ui">⇡ Top</button><script>addEventListener("scroll",function(){var b=document.getElementById("toTop");if(b)b.style.display=scrollY>700?"block":"none";},{passive:true});</script>
 </body>

@@ -187,7 +187,7 @@ function vHome(){
    '<a class="btn" href="#st/cards/mixed">Mixed cards (10)</a>'+(miss?'<a class="btn ghost" href="#st/cards/missed">Redo the '+miss+' I got wrong</a>':'')+
    '<div class="chips">'+Object.keys(D.topics).map(function(t){ return '<a href="#st/cards/'+t+'">'+esc(tname(t))+'</a>'; }).join("")+'</div></div>';
   var side = [];
-  if(D.sess && D.sess.length) side.push('<a class="tile" href="#st/overview"><b>Sessions & theories</b><small>Each session with its theories: a story or memory trick, and an exam sentence</small></a>');
+  if(D.sess && D.sess.length) side.push('<a class="tile" href="#st/km"><b>Key questions & theories</b><small>All 187 concepts by key question: a story and map per question, and a card per concept with its memory trick and exam line</small></a>');
   if(D.coverage) side.push('<a class="tile" href="#st/coverage"><b>File checklist</b><small>What I extracted from each of your files, and the gaps</small></a>');
   if(D.cc && D.cc.length) side.push('<a class="tile" href="#st/cases"><b>Class cases</b><small>'+esc(M.ccTip||"")+'</small></a>');
   if(side.length) out += '<h2>On the side</h2><div class="grid2">'+side.join("")+'</div>';
